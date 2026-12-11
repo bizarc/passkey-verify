@@ -8,6 +8,5 @@ repository = "https://github.com/bizarc/passkey-verify"
 readme = "README.md"
 keywords = ["webauthn", "passkey", "fido2", "authentication"]
 categories = ["cryptography", "authentication"]
-publish = false
 
 [dependencies]
