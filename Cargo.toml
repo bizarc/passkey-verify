@@ -1,8 +1,8 @@
 [package]
 name = "passkey-verify"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "Apache-2.0"
 description = "Verifies WebAuthn passkey registrations and sign-ins for a relying party, in pure Rust."
 repository = "https://github.com/bizarc/passkey-verify"
@@ -12,12 +12,12 @@ categories = ["cryptography", "authentication"]
 
 [dependencies]
 base64 = "0.22"
-ed25519-dalek = { version = "2", default-features = false }
-p256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
-rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+ed25519-dalek = { version = "3", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10", default-features = false, features = ["pkcs1v15"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.10"
+serde_json = "1.0.157"
+sha2 = "0.11"
 
 [dev-dependencies]
-rsa = { version = "0.9", features = ["sha2", "pem"] }
+rsa = { version = "0.10", features = ["pkcs1v15", "encoding"] }
