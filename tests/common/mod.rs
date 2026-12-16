@@ -99,7 +99,7 @@ fn encode(c: &C, out: &mut Vec<u8>) {
 pub enum Key {
     Es256(p256::ecdsa::SigningKey),
     EdDsa(ed25519_dalek::SigningKey),
-    Rs256(Box<rsa::RsaPrivateKey>),
+    Rs256(Box<rsa::PrivateKey>),
 }
 
 impl Key {
@@ -119,7 +119,7 @@ impl Key {
     pub fn rs256() -> Self {
         use rsa::pkcs8::DecodePrivateKey;
         let pem = include_str!("../data/rsa2048-test-only.pem");
-        Key::Rs256(Box::new(rsa::RsaPrivateKey::from_pkcs8_pem(pem).unwrap()))
+        Key::Rs256(Box::new(rsa::PrivateKey::from_pkcs8_pem(pem).unwrap()))
     }
 
     pub fn alg(&self) -> i64 {
@@ -133,7 +133,7 @@ impl Key {
     pub fn cose(&self) -> C {
         match self {
             Key::Es256(k) => {
-                let point = k.verifying_key().to_encoded_point(false);
+                let point = k.verifying_key().to_sec1_point(false);
                 C::M(vec![
                     (int(1), int(2)),
                     (int(3), int(-7)),
@@ -153,8 +153,11 @@ impl Key {
                 C::M(vec![
                     (int(1), int(3)),
                     (int(3), int(-257)),
-                    (int(-1), C::B(k.n().to_bytes_be())),
-                    (int(-2), C::B(k.e().to_bytes_be())),
+                    (
+                        int(-1),
+                        C::B(k.n().as_ref().to_be_bytes_trimmed_vartime().to_vec()),
+                    ),
+                    (int(-2), C::B(k.e().to_be_bytes_trimmed_vartime().to_vec())),
                 ])
             }
         }

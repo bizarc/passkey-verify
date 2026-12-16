@@ -136,13 +136,15 @@ impl PublicKey {
                 }
                 let n = bytes(key, -1).ok_or(Error::PublicKey("no n"))?;
                 let e = bytes(key, -2).ok_or(Error::PublicKey("no e"))?;
-                let n = rsa::BigUint::from_bytes_be(n);
-                let e = rsa::BigUint::from_bytes_be(e);
-                let size = n.bits().div_ceil(8);
-                if !(2048..=4096).contains(&n.bits()) {
+                // Public values, so the variable-time decoding is fine.
+                let n = rsa::BoxedUint::from_be_slice_vartime(n);
+                let e = rsa::BoxedUint::from_be_slice_vartime(e);
+                let bits = n.bit_width() as usize;
+                if !(2048..=4096).contains(&bits) {
                     return Err(Error::PublicKey("an RSA modulus of 2048 to 4096 bits"));
                 }
-                let public = rsa::RsaPublicKey::new(n, e)
+                let size = bits.div_ceil(8);
+                let public = rsa::PublicKey::new_with_size_limits(n, e, 2048..=4096)
                     .map_err(|_| Error::PublicKey("not a valid RSA key"))?;
                 Key::Rs256(rsa::pkcs1v15::VerifyingKey::new(public), size)
             }
