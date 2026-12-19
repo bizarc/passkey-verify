@@ -40,6 +40,8 @@
 //! with `attestation: "none"`, and browsers then send no chain. A chain that does arrive is
 //! reported as [`Attestation::Unverified`], or refused if the relying party says so.
 
+#![forbid(unsafe_code)]
+
 pub mod authdata;
 pub mod cbor;
 pub mod cose;
