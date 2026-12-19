@@ -1,0 +1,102 @@
+name: fuzz
+
+# A short run of every fuzz target on each change. The long run is in fuzz-long.yml. How to run
+# a target and reproduce a finding: fuzz/README.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Pinned, so that a new nightly cannot break an unrelated pull request. Move it on purpose,
+  # in a change of its own, and in fuzz/README.md with it.
+  NIGHTLY: nightly-2026-12-18
+  CARGO_FUZZ: 0.13.2
+  # Seconds each target runs on each change.
+  SECONDS_PER_TARGET: 60
+
+jobs:
+  # The fuzz crate's own checks on stable: format, lint, every finding committed under
+  # fuzz/regressions/ replayed through its target, and checks that the oracles see a forgery.
+  regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path fuzz/Cargo.toml --check
+      - name: Lint
+        run: cargo clippy --locked --manifest-path fuzz/Cargo.toml --all-targets -- -D warnings
+      - name: Replay the findings
+        run: cargo test --locked --release --manifest-path fuzz/Cargo.toml
+
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.NIGHTLY }}
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked --version "$CARGO_FUZZ"
+      - name: Build the targets
+        working-directory: fuzz
+        # AddressSanitizer, for the dependencies' unsafe code. Overflow checks and debug
+        # assertions come from fuzz/Cargo.toml's release profile.
+        run: cargo +"$NIGHTLY" fuzz build -O --sanitizer address
+      - name: Seed the corpora from the test vectors and the world
+        working-directory: fuzz
+        run: cargo +"$NIGHTLY" run --locked --release --example seed
+      - id: list
+        working-directory: fuzz
+        run: echo "targets=$(cargo +"$NIGHTLY" fuzz list | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+      - name: Keep the targets and corpora for the runs
+        run: |
+          mkdir -p out/bin
+          for t in $(cd fuzz && cargo +"$NIGHTLY" fuzz list); do
+            cp "fuzz/target/x86_64-unknown-linux-gnu/release/$t" out/bin/
+          done
+          cp -r fuzz/corpus out/corpus
+          tar -czf fuzz.tar.gz -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-targets
+          path: fuzz.tar.gz
+          retention-days: 3
+
+  run:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.build.outputs.targets) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzz-targets
+      - run: tar -xzf fuzz.tar.gz
+      - name: Fuzz ${{ matrix.target }}
+        run: |
+          t="${{ matrix.target }}"
+          mkdir -p "artifacts/$t"
+          "bin/$t" "corpus/$t" -max_total_time="$SECONDS_PER_TARGET" -rss_limit_mb=2048 \
+            -timeout=10 -max_len=65536 -artifact_prefix="artifacts/$t/" -print_final_stats=1
+      - name: Keep what it found
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finding-${{ matrix.target }}
+          path: artifacts/${{ matrix.target }}/

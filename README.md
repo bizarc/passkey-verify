@@ -78,6 +78,10 @@ length checked against the input before anything is allocated.
   that each check refuses a response that breaks it.
 - Mutation tests on stable Rust: thousands of random one-byte changes to valid responses.
   Nothing may panic, and no change to a signed sign-in may still verify.
+- Coverage-guided fuzz targets with `cargo fuzz`, in `fuzz/`: the CBOR decoder, authenticator
+  data, COSE keys, both ceremonies, and a target that changes valid signed sign-ins and fails
+  if a changed one is accepted. They run a minute each on every pull request and 24 hours each
+  a week; see [fuzz/README.md](fuzz/README.md).
 
 ```sh
 cargo test
@@ -88,7 +92,6 @@ cargo build --target wasm32-unknown-unknown
 
 - Verifying attestation certificate chains, and the FIDO Metadata Service.
 - ES384, ES512 and Ed448 keys (the specification's vectors for them are refused today).
-- Coverage-guided fuzzing with `cargo fuzz`.
 - An outside security review.
 
 ## Security
