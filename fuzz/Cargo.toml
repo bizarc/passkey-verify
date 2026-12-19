@@ -1,0 +1,74 @@
+[package]
+name = "passkey-verify-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Fuzz targets for passkey-verify. Not published."
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Its own workspace: the fuzz crate is never part of the crate's build or of what it publishes.
+[workspace]
+members = ["."]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+passkey-verify = { path = ".." }
+serde_json = "1.0.157"
+sha2 = "0.11"
+# The software authenticator that signs the world's ceremonies, as in ../tests/common.
+ed25519-dalek = { version = "3", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10", features = ["pkcs1v15", "encoding"] }
+
+[profile.release]
+# Line tables only: enough for a stack trace, and a smaller build.
+debug = 1
+# Overflow checks and debug assertions in everything built here, so an overflow is a finding.
+# Build with `cargo fuzz build -O`: these settings take the place of cargo-fuzz's own.
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "cbor"
+path = "fuzz_targets/cbor.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "authdata"
+path = "fuzz_targets/authdata.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cose"
+path = "fuzz_targets/cose.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "register"
+path = "fuzz_targets/register.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "authenticate"
+path = "fuzz_targets/authenticate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "never_accepts"
+path = "fuzz_targets/never_accepts.rs"
+test = false
+doc = false
+bench = false
