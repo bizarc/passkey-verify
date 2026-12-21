@@ -6,7 +6,7 @@
 //! |---|---|---|---|
 //! | ES256 | -7 | EC2 (`kty` 2), P-256 (`crv` 1) | ECDSA with SHA-256, DER-encoded |
 //! | EdDSA | -8 | OKP (`kty` 1), Ed25519 (`crv` 6) | Ed25519, 64 bytes, verified strictly |
-//! | RS256 | -257 | RSA (`kty` 3), 2048 to 4096 bits | RSASSA-PKCS1-v1_5 with SHA-256 |
+//! | RS256 | -257 | RSA (`kty` 3), 2048 to 4096 bits, `n` and `e` with no leading zero | RSASSA-PKCS1-v1_5 with SHA-256 |
 //!
 //! A key that carries private parameters is refused, since an authenticator never sends one.
 
@@ -138,6 +138,10 @@ impl PublicKey {
                 }
                 let n = bytes(key, -1).ok_or(Error::PublicKey("no n"))?;
                 let e = bytes(key, -2).ok_or(Error::PublicKey("no e"))?;
+                // RFC 8230 §4: each in the minimum number of octets, so no leading zero.
+                if [n, e].iter().any(|v| v.first().is_none_or(|b| *b == 0)) {
+                    return Err(Error::PublicKey("n or e is not in its fewest bytes"));
+                }
                 // Public values, so the variable-time decoding is fine.
                 let n = rsa::BoxedUint::from_be_slice_vartime(n);
                 let e = rsa::BoxedUint::from_be_slice_vartime(e);

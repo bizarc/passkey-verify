@@ -1,0 +1,59 @@
+name: differential
+
+# Test plan 1.6: passkey-verify, webauthn-rs and SimpleWebAuthn on the same corpus of valid and
+# altered responses. Fails if passkey-verify accepts a case another library refuses, unless that
+# exact difference is listed in differential/expected-differences.txt. See differential/README.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so a change in a dependency's behaviour shows up without a pull request.
+    - cron: "17 4 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: differential-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: differential
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Format
+        run: cargo fmt --check
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Build
+        run: cargo build --locked --release
+      - name: Install SimpleWebAuthn
+        working-directory: differential/simplewebauthn
+        run: npm ci --ignore-scripts
+      - name: Make the corpus
+        run: |
+          mkdir -p out
+          ./target/release/passkey-verify-differential corpus out/corpus.jsonl
+      - name: Run passkey-verify and webauthn-rs
+        run: ./target/release/passkey-verify-differential run out/corpus.jsonl out/rust.jsonl
+      - name: Run SimpleWebAuthn
+        run: node simplewebauthn/run.mjs out/corpus.jsonl out/js.jsonl
+      - name: Compare
+        run: |
+          ./target/release/passkey-verify-differential compare \
+            out/corpus.jsonl out/rust.jsonl out/js.jsonl | tee -a "$GITHUB_STEP_SUMMARY"

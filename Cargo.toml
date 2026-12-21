@@ -9,8 +9,9 @@ repository = "https://github.com/bizarc/passkey-verify"
 readme = "README.md"
 keywords = ["webauthn", "passkey", "fido2", "authentication"]
 categories = ["cryptography", "authentication"]
-# The fuzz crate is its own workspace (fuzz/Cargo.toml): never built or published with this one.
-exclude = ["fuzz/"]
+# The fuzz and differential crates are their own workspaces (fuzz/Cargo.toml,
+# differential/Cargo.toml): never built or published with this one.
+exclude = ["fuzz/", "differential/"]
 
 [dependencies]
 base64 = "0.22"

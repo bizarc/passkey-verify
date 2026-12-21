@@ -142,17 +142,23 @@ impl RelyingParty {
     /// The client data's checks (§7.1 steps 5–11, §7.2 steps 9–14 and 21). Gives the SHA-256
     /// of the client data, which the authenticator signed.
     fn client_data(&self, raw: &[u8], kind: &str, challenge: &[u8]) -> Result<[u8; 32]> {
+        // §7.1 step 5, §7.2 step 9: the JSON text is the result of UTF-8 decode, which drops a
+        // leading byte order mark and turns each invalid sequence into U+FFFD rather than failing
+        // (WHATWG Encoding). The hash below is still taken over the bytes as sent.
+        let text = String::from_utf8_lossy(raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(raw));
         let data: serde_json::Value =
-            serde_json::from_slice(raw).map_err(|_| Error::ClientDataJson)?;
+            serde_json::from_str(&text).map_err(|_| Error::ClientDataJson)?;
         let data = data.as_object().ok_or(Error::ClientDataJson)?;
         if data.get("type").and_then(|t| t.as_str()) != Some(kind) {
             return Err(Error::ClientDataType);
         }
+        // The challenge must be the base64url encoding of the one issued (§7.1 step 8, §7.2 step
+        // 12): the same string, so a padded or otherwise re-encoded form is refused.
         let sent = data
             .get("challenge")
             .and_then(|c| c.as_str())
             .ok_or(Error::Challenge)?;
-        if from_base64url(sent).map_err(|_| Error::Challenge)? != challenge {
+        if sent != base64url(challenge) {
             return Err(Error::Challenge);
         }
         let origin = data

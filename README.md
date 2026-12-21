@@ -33,13 +33,16 @@ credential.update(&assertion); // and store it again
 Each check follows a numbered step of the W3C Web Authentication Level 3 procedures (§7.1
 registration, §7.2 authentication), and each `Error` variant names its step.
 
-- **Client data:** the ceremony type, the challenge, an exact origin from your list, and
-  cross-origin frames (refused unless their top-level origin is one you allow).
+- **Client data:** read with UTF-8 decode, as the specification says (a leading byte order
+  mark is dropped); the ceremony type, the challenge (the exact base64url string), an exact
+  origin from your list, and cross-origin frames (refused unless their top-level origin is one
+  you allow).
 - **Authenticator data:** the RP ID hash, user presence, user verification (required by
   default), the backup flags, the credential ID length (at most 1023 bytes), and that
   nothing follows what the flags announce.
 - **Keys:** ES256 (P-256), EdDSA (Ed25519, verified strictly, small-order keys refused) and
-  RS256 (2048 to 4096 bits). Keys that carry private parts are refused.
+  RS256 (2048 to 4096 bits, `n` and `e` with no leading zero). Keys that carry private parts
+  are refused.
 - **Attestation:** `none`, and `packed` self-attestation, are verified. Certificate-based
   attestation (`packed` with `x5c`, `tpm`, `android-key`, `android-safetynet`, `fido-u2f`,
   `apple`, `compound`) is reported as unverified, or refused if you set
@@ -51,8 +54,9 @@ registration, §7.2 authentication), and each `Error` variant names its step.
   they are secrets for the browser, not the server.
 
 It parses CBOR with its own small decoder, which accepts only what WebAuthn sends: no tags,
-floats or indefinite lengths, no duplicate map keys, at most 16 levels of nesting, and every
-length checked against the input before anything is allocated.
+floats or indefinite lengths, no duplicate map keys, integers and lengths only in their
+shortest form, at most 16 levels of nesting, and every length checked against the input before
+anything is allocated.
 
 ## Where it is stricter than the specification
 
@@ -83,6 +87,10 @@ length checked against the input before anything is allocated.
   data, COSE keys, both ceremonies, and a target that changes valid signed sign-ins and fails
   if a changed one is accepted. They run a minute each on every pull request and 24 hours each
   a week; see [fuzz/README.md](fuzz/README.md).
+- A differential test against webauthn-rs and SimpleWebAuthn, in `differential/`: about 7,000
+  valid and altered responses through all three. It fails if passkey-verify accepts one that
+  another refuses, unless that difference is explained; see
+  [differential/README.md](differential/README.md).
 
 ```sh
 cargo test
