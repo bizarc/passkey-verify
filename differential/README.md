@@ -106,7 +106,7 @@ What could not be aligned:
 Three, fixed in `../src`, each with a test in `../tests/rules.rs` that needs no other library:
 
 1. **A padded challenge was accepted.** passkey-verify decoded the client data's challenge and
-   compared bytes, so `...=` passed. §7.1 step 8 and §7.2 step 12 say C.challenge equals the
+   compared bytes, so `...=` passed. §7.1 step 8 and §7.2 step 11 say C.challenge equals the
    base64url encoding of the challenge, which has no padding (§3). It now compares the strings.
    SimpleWebAuthn refused these. Test: `client_data_challenge_must_be_the_exact_base64url_string`.
 2. **CBOR numbers not in their shortest form were accepted.** §2.4: decoders SHOULD reject CBOR
@@ -125,8 +125,8 @@ stricter than it. Counts are cases in `expected-differences.txt`.
 | Library | Rule | Cases | Why | Their source |
 |---|---|---:|---|---|
 | webauthn-rs | no Ed25519 keys | 247 | It doesn't support EdDSA keys at all, so every EdDSA case is refused. A library limit. | `webauthn-rs-core-0.6.3/src/crypto.rs:511` |
-| webauthn-rs | client data not read with UTF-8 decode | 24 | It parses the client data's bytes as JSON, so a leading byte order mark or an invalid UTF-8 byte refuses it. §7.1 step 5 and §7.2 step 9 run UTF-8 decode first, which drops the mark and turns invalid bytes into U+FFFD; passkey-verify and SimpleWebAuthn do. | `webauthn-rs-core-0.6.3` (`serde_json::from_slice` on `clientDataJSON`) |
-| webauthn-rs | duplicate client data members | 24 | Its typed JSON parser refuses a member given twice. §7.1 step 6 and §7.2 step 10 leave the JSON parser to the implementation; passkey-verify, like SimpleWebAuthn, takes the last. | `webauthn-rs-proto-0.6.3/src/options.rs:375` (serde derive) |
+| webauthn-rs | client data not read with UTF-8 decode | 24 | It parses the client data's bytes as JSON, so a leading byte order mark or an invalid UTF-8 byte refuses it. §7.1 step 5 and §7.2 step 8 run UTF-8 decode first, which drops the mark and turns invalid bytes into U+FFFD; passkey-verify and SimpleWebAuthn do. | `webauthn-rs-core-0.6.3` (`serde_json::from_slice` on `clientDataJSON`) |
+| webauthn-rs | duplicate client data members | 24 | Its typed JSON parser refuses a member given twice. §7.1 step 6 and §7.2 step 9 leave the JSON parser to the implementation; passkey-verify, like SimpleWebAuthn, takes the last. | `webauthn-rs-proto-0.6.3/src/options.rs:375` (serde derive) |
 | webauthn-rs | no allowed top-level origins | 8 | It refuses every cross-origin registration. §7.1 step 10 lets the relying party allow a frame, as passkey-verify does when asked. | `webauthn-rs-core-0.6.3/src/core.rs:499` |
 | webauthn-rs | rawId required | 8 | Its JSON type requires `rawId`. passkey-verify checks `id` against the credential, and `rawId` when present. | `webauthn-rs-proto-0.6.3/src/attest.rs:172`, `auth.rs:163` |
 | webauthn-rs | tokenBinding must be an object | 8 | A string `tokenBinding` fails its typed parser. Level 3 reserves the member and gives the relying party no step for it (§5.8.1). | `webauthn-rs-proto-0.6.3/src/options.rs:390` |
@@ -180,7 +180,7 @@ Not failures of the pass bar. By theme (case counts are from the last run):
 
 The first run found two cases of passkey-verify refusing input the specification calls valid. Both are fixed:
 
-- **A byte order mark before the client data.** §7.1 step 5 and §7.2 step 9 run "UTF-8 decode",
+- **A byte order mark before the client data.** §7.1 step 5 and §7.2 step 8 run "UTF-8 decode",
   which drops a leading byte order mark. passkey-verify now does too.
 - **Invalid UTF-8 in the client data.** "UTF-8 decode" replaces invalid bytes with U+FFFD rather
   than failing, and passkey-verify now does the same. An invalid byte in the challenge or the

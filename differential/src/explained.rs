@@ -34,7 +34,7 @@ pub fn explain(lib: &str, case: &Value, outcome: &str) -> Option<&'static str> {
             {
                 return Some("no allowed top-level origins");
             }
-            // It parses the client data's bytes as JSON, where §7.1 step 5 and §7.2 step 9 run
+            // It parses the client data's bytes as JSON, where §7.1 step 5 and §7.2 step 8 run
             // UTF-8 decode first: a leading byte order mark is dropped and invalid bytes become
             // U+FFFD. A flipped byte that only makes invalid UTF-8 lands here too.
             if (has("ParseJSONFailure") && group == "json/byte-order-mark" && has("expected value"))
