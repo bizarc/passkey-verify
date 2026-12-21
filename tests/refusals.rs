@@ -226,7 +226,7 @@ fn an_eddsa_key_that_is_not_32_bytes_is_refused() {
     );
 }
 
-// The client data (src/lib.rs, §7.1 step 10, §7.2 step 14).
+// The client data (src/lib.rs, §7.1 steps 10–11, §7.2 steps 13–14).
 
 #[test]
 fn client_data_whose_cross_origin_is_not_a_boolean_is_refused() {

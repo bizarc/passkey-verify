@@ -128,7 +128,7 @@ fn entries(key: &Key) -> Vec<(C, C)> {
     entries
 }
 
-// Client data (§7.1 steps 7–10, §7.2 steps 11–14).
+// Client data (§7.1 steps 7–11, §7.2 steps 10–14).
 
 #[test]
 fn client_data_must_name_the_ceremony_type() {
@@ -153,7 +153,7 @@ fn client_data_must_carry_the_issued_challenge() {
 
 #[test]
 fn client_data_challenge_must_be_the_exact_base64url_string() {
-    // §7.1 step 8, §7.2 step 12: C.challenge equals the base64url encoding of the challenge,
+    // §7.1 step 8, §7.2 step 11: C.challenge equals the base64url encoding of the challenge,
     // which has no padding. The same bytes with a trailing `=` are refused. Found by the
     // differential test (differential/): passkey-verify decoded the challenge and compared bytes.
     let padded = |kind: &str| {
@@ -203,7 +203,7 @@ fn a_cross_origin_frame_is_refused_unless_its_top_origin_is_allowed() {
     );
 }
 
-// Authenticator data (§7.1 steps 13–17, §7.2 steps 15–18).
+// Authenticator data (§7.1 steps 14–17, §7.2 steps 15–18).
 
 #[test]
 fn authenticator_data_must_hash_this_rp_id() {
@@ -273,7 +273,7 @@ fn nothing_may_follow_what_the_flags_announce() {
     assert_eq!(authenticate(&response, &credential).unwrap_err(), follows);
 }
 
-// Keys (§7.1 steps 18–19; src/cose.rs).
+// Keys (§7.1 step 20; src/cose.rs).
 
 #[test]
 fn an_es256_key_must_be_on_p256() {
@@ -429,7 +429,7 @@ fn an_rs256_key_with_any_private_parameter_is_refused() {
     }
 }
 
-// Attestation (§7.1 steps 20–24).
+// Attestation (§7.1 steps 21–24).
 
 #[test]
 fn a_none_attestation_statement_must_be_empty() {
@@ -916,7 +916,7 @@ fn cbor_lengths_are_checked_before_allocating() {
 
 #[test]
 fn client_data_is_read_with_utf_8_decode() {
-    // §7.1 step 5 and §7.2 step 9 run UTF-8 decode: a leading byte order mark is dropped and an
+    // §7.1 step 5 and §7.2 step 8 run UTF-8 decode: a leading byte order mark is dropped and an
     // invalid byte becomes U+FFFD, so neither refuses the client data by itself.
     let bom = |json: Vec<u8>| [&b"\xEF\xBB\xBF"[..], &json].concat();
     client_data_rule(

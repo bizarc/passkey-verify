@@ -3,8 +3,8 @@
 //! This crate is the server half of a passkey ceremony, and only that: it checks what a browser
 //! returns from `navigator.credentials.create()` and `navigator.credentials.get()`. It makes no
 //! challenges, stores nothing and makes no network calls. Every check follows a numbered step of
-//! the W3C WebAuthn Level 3 procedures (§7.1 for registration, §7.2 for authentication), and the
-//! [`Error`] variants name the step that failed.
+//! the W3C WebAuthn Level 3 Recommendation of 25 August 2026 (§7.1 for registration, §7.2 for
+//! authentication), and the [`Error`] variants name the step that failed.
 //!
 //! It is built on the RustCrypto crates, with no OpenSSL, so it builds statically and for
 //! WebAssembly.
@@ -29,10 +29,13 @@
 //! ```
 //!
 //! What it leaves to the caller:
-//! - issuing a fresh random challenge for each ceremony and using it once;
+//! - issuing a fresh random challenge for each ceremony and using it once, only for the
+//!   ceremony and session it was issued to;
 //! - refusing a credential ID that is already registered (§7.1 step 26);
 //! - finding the stored credential by the response's ID, and refusing one not in
 //!   `allowCredentials` when the caller gave such a list (§7.2 step 5);
+//! - with [`Flow::UserKnown`], refusing a credential whose `user_handle` is not the identified
+//!   user's (§7.2 step 6): this crate isn't told who that is;
 //! - storing the updated counter and backup state after each sign-in (§7.2 step 24).
 //!
 //! What it doesn't verify: attestation certificate chains (`packed` with `x5c`, `tpm`,
@@ -139,10 +142,10 @@ impl RelyingParty {
         Sha256::digest(self.id.as_bytes()).into()
     }
 
-    /// The client data's checks (§7.1 steps 5–11, §7.2 steps 9–14 and 21). Gives the SHA-256
+    /// The client data's checks (§7.1 steps 5–12, §7.2 steps 8–14 and 20). Gives the SHA-256
     /// of the client data, which the authenticator signed.
     fn client_data(&self, raw: &[u8], kind: &str, challenge: &[u8]) -> Result<[u8; 32]> {
-        // §7.1 step 5, §7.2 step 9: the JSON text is the result of UTF-8 decode, which drops a
+        // §7.1 step 5, §7.2 step 8: the JSON text is the result of UTF-8 decode, which drops a
         // leading byte order mark and turns each invalid sequence into U+FFFD rather than failing
         // (WHATWG Encoding). The hash below is still taken over the bytes as sent.
         let text = String::from_utf8_lossy(raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(raw));
@@ -153,7 +156,7 @@ impl RelyingParty {
             return Err(Error::ClientDataType);
         }
         // The challenge must be the base64url encoding of the one issued (§7.1 step 8, §7.2 step
-        // 12): the same string, so a padded or otherwise re-encoded form is refused.
+        // 11): the same string, so a padded or otherwise re-encoded form is refused.
         let sent = data
             .get("challenge")
             .and_then(|c| c.as_str())
@@ -228,7 +231,7 @@ impl RelyingParty {
             MAX_ATTESTATION_OBJECT,
         )?;
 
-        // Step 12: the attestation object.
+        // Step 13: the attestation object.
         let object = cbor::decode(&object_bytes)?;
         let format = object
             .get_text("fmt")
@@ -244,12 +247,12 @@ impl RelyingParty {
             .ok_or(Error::AttestationObject)?;
         let statement_value = object.get_text("attStmt").unwrap();
 
-        // Steps 13–17: the authenticator data and its flags.
+        // Steps 14–17: the authenticator data and its flags.
         let data = AuthenticatorData::parse(auth_bytes)?;
         self.flags(&data)?;
         let attested = data.attested.as_ref().ok_or(Error::NoCredentialData)?;
 
-        // Steps 18–19: the credential's algorithm, from its public key.
+        // Step 20: the credential's algorithm, from its public key.
         let key = PublicKey::from_value(&attested.public_key)?;
         if !self.algorithms.contains(&key.algorithm()) {
             return Err(Error::AlgorithmNotAllowed(key.algorithm().cose()));
@@ -258,7 +261,7 @@ impl RelyingParty {
         // The credential ID the browser reports must be the one the authenticator attested.
         response.check_id(&attested.credential_id)?;
 
-        // Steps 20–24: the attestation statement.
+        // Steps 21–24: the attestation statement.
         let attestation = match format {
             "none" => {
                 if !statement.is_empty() {
@@ -356,7 +359,7 @@ impl RelyingParty {
             None => {}
         }
 
-        // Steps 8–14 and 21: the client data.
+        // Steps 8–14 and 20: the client data.
         let client_json = field(
             &response.response.client_data_json,
             "clientDataJSON",
@@ -364,7 +367,7 @@ impl RelyingParty {
         )?;
         let client_hash = self.client_data(&client_json, "webauthn.get", challenge)?;
 
-        // Steps 15–18: the authenticator data and its flags.
+        // Steps 15–19: the authenticator data and its flags.
         let auth_bytes = field(
             &response.response.authenticator_data,
             "authenticatorData",
@@ -381,12 +384,12 @@ impl RelyingParty {
             return Err(Error::BackupEligibilityChanged);
         }
 
-        // Step 22: the signature over the authenticator data and the client data's hash.
+        // Step 21: the signature over the authenticator data and the client data's hash.
         let signature = field(&response.response.signature, "signature", MAX_SIGNATURE)?;
         let key = PublicKey::from_cose(&credential.public_key)?;
         key.verify(&[&auth_bytes[..], &client_hash[..]].concat(), &signature)?;
 
-        // Step 23: the counter, when either side keeps one, must go up.
+        // Step 22: the counter, when either side keeps one, must go up.
         if (data.sign_count != 0 || credential.sign_count != 0)
             && data.sign_count <= credential.sign_count
         {
@@ -408,7 +411,9 @@ impl RelyingParty {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Flow {
     /// You identified the user first (for example by a username) and offered their
-    /// credentials in `allowCredentials`. A returned user handle must still match.
+    /// credentials in `allowCredentials`. A returned user handle must still match. Check
+    /// yourself that the stored credential's `user_handle` is the user you identified: this
+    /// crate isn't told who that is, and accepts another user's credential used validly.
     UserKnown,
     /// The user was identified by the credential they chose. The response must carry a user
     /// handle, and it must be the credential's owner.

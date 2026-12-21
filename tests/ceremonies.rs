@@ -76,7 +76,7 @@ fn the_response_parses_from_browser_json() {
     assert!(rp().register(&response, CHALLENGE, USER).is_ok());
 }
 
-// §7.1 steps 7–10 and §7.2 steps 11–14: the client data.
+// §7.1 steps 7–11 and §7.2 steps 10–14: the client data.
 
 #[test]
 fn the_client_data_must_be_for_this_ceremony_challenge_and_origin() {
@@ -122,7 +122,7 @@ fn cross_origin_frames_are_refused_unless_their_top_origin_is_allowed() {
     assert!(allowing.register(&made.response(), CHALLENGE, USER).is_ok());
 }
 
-// §7.1 steps 13–17: the authenticator data.
+// §7.1 steps 14–17: the authenticator data.
 
 #[test]
 fn the_authenticator_data_must_be_for_this_relying_party_with_the_user_present_and_verified() {
@@ -219,7 +219,7 @@ fn the_credential_id_must_match_and_be_at_most_1023_bytes() {
     );
 }
 
-// §7.1 steps 18–19: the credential's algorithm and key.
+// §7.1 step 20: the credential's algorithm and key.
 
 #[test]
 fn only_allowed_algorithms_register() {
@@ -274,7 +274,7 @@ fn malformed_or_private_keys_are_refused() {
     assert!(matches!(refused(&made), Error::PublicKey(_)));
 }
 
-// §7.1 steps 20–24: the attestation statement.
+// §7.1 steps 21–24: the attestation statement.
 
 #[test]
 fn packed_self_attestation_is_verified() {

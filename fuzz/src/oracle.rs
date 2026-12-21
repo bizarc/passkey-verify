@@ -14,9 +14,9 @@ fn field(text: &str, name: &str) -> Vec<u8> {
     from_base64url(text).unwrap_or_else(|_| panic!("accepted a {name} that is not base64url"))
 }
 
-/// Checks the client data as §7.1 steps 7–11 and §7.2 steps 11–14 ask, and gives its challenge.
+/// Checks the client data as §7.1 steps 7–11 and §7.2 steps 10–14 ask, and gives its challenge.
 fn client_data(rp: &RelyingParty, raw: &[u8], kind: &str, challenge: &[u8]) {
-    // UTF-8 decode (§7.1 step 5, §7.2 step 9): a leading byte order mark is dropped and invalid
+    // UTF-8 decode (§7.1 step 5, §7.2 step 8): a leading byte order mark is dropped and invalid
     // bytes become U+FFFD.
     let text = String::from_utf8_lossy(raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(raw));
     let data: serde_json::Value =

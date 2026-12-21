@@ -30,8 +30,9 @@ credential.update(&assertion); // and store it again
 
 ## What it checks
 
-Each check follows a numbered step of the W3C Web Authentication Level 3 procedures (§7.1
-registration, §7.2 authentication), and each `Error` variant names its step.
+Each check follows a numbered step of the W3C Web Authentication Level 3 Recommendation of
+25 August 2026 (§7.1 registration, §7.2 authentication), and each `Error` variant names its
+step.
 
 - **Client data:** read with UTF-8 decode, as the specification says (a leading byte order
   mark is dropped); the ceremony type, the challenge (the exact base64url string), an exact
@@ -68,10 +69,15 @@ anything is allocated.
 
 ## What it leaves to you
 
-- A fresh random challenge for each ceremony, used once.
+- A fresh random challenge for each ceremony, used once, and only for the ceremony
+  (registration or sign-in) and the session it was issued to. The crate compares the
+  challenge you pass; it can't tell whose it was or whether it was used before.
 - Refusing a credential ID that is already registered (§7.1 step 26).
 - Finding the stored credential by the response's ID, and refusing one you didn't offer in
   `allowCredentials` (§7.2 step 5).
+- Where you identified the user before the sign-in (`Flow::UserKnown`), refusing a credential
+  that isn't theirs: its `user_handle` must be that user's (§7.2 step 6). The crate isn't
+  told who you identified, so it accepts another user's credential used validly.
 - Storing the updated counter and backup state after each sign-in (§7.2 step 24).
 
 ## Tests

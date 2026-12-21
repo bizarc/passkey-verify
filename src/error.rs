@@ -6,8 +6,8 @@ use std::fmt;
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// Why a registration or sign-in was refused. Each variant names the check that failed; the
-/// section numbers are those of the W3C WebAuthn Level 3 recommendation (§7.1 registration,
-/// §7.2 authentication).
+/// step numbers are those of the W3C WebAuthn Level 3 Recommendation of 25 August 2026 (§7.1
+/// registration, §7.2 authentication).
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
@@ -23,42 +23,42 @@ pub enum Error {
     CredentialId,
     /// The credential ID is longer than the 1023 bytes WebAuthn allows (§7.1 step 25).
     CredentialIdTooLong,
-    /// The client data is not a JSON object (§7.1 step 6, §7.2 step 10).
+    /// The client data is not a JSON object (§7.1 step 6, §7.2 step 9).
     ClientDataJson,
-    /// The client data's `type` is not the ceremony's (§7.1 step 7, §7.2 step 11).
+    /// The client data's `type` is not the ceremony's (§7.1 step 7, §7.2 step 10).
     ClientDataType,
     /// The client data's `challenge` is not the one the relying party issued (§7.1 step 8,
-    /// §7.2 step 12).
+    /// §7.2 step 11).
     Challenge,
-    /// The client data's `origin` is not one of the relying party's (§7.1 step 9, §7.2 step 13).
+    /// The client data's `origin` is not one of the relying party's (§7.1 step 9, §7.2 step 12).
     Origin(String),
-    /// The ceremony ran in a cross-origin frame the relying party doesn't allow (§7.1 step 10,
-    /// §7.2 step 14).
+    /// The ceremony ran in a cross-origin frame the relying party doesn't allow (§7.1 steps
+    /// 10–11, §7.2 steps 13–14).
     CrossOrigin,
     /// A CBOR structure is malformed or uses something WebAuthn never sends.
     Cbor(&'static str),
-    /// The attestation object is not a map of `fmt`, `authData` and `attStmt` (§7.1 step 12).
+    /// The attestation object is not a map of `fmt`, `authData` and `attStmt` (§7.1 step 13).
     AttestationObject,
     /// The authenticator data is malformed: too short, cut short, or followed by stray bytes.
     AuthenticatorData(&'static str),
     /// The authenticator data's RP ID hash is not the hash of the relying party's ID (§7.1
-    /// step 13, §7.2 step 15).
+    /// step 14, §7.2 step 15).
     RpIdHash,
-    /// The user-present flag is not set (§7.1 step 14, §7.2 step 16).
+    /// The user-present flag is not set (§7.1 step 15, §7.2 step 16).
     UserNotPresent,
-    /// User verification was required and the user-verified flag is not set (§7.1 step 15,
+    /// User verification was required and the user-verified flag is not set (§7.1 step 16,
     /// §7.2 step 17).
     UserNotVerified,
-    /// The backup-state flag is set and the backup-eligible flag is not (§7.1 step 16,
+    /// The backup-state flag is set and the backup-eligible flag is not (§7.1 step 17,
     /// §7.2 step 18).
     BackupFlags,
-    /// The backup-eligible flag differs from the one recorded at registration (§7.2 step 18).
+    /// The backup-eligible flag differs from the one recorded at registration (§7.2 step 19).
     BackupEligibilityChanged,
     /// A registration response holds no attested credential data.
     NoCredentialData,
     /// The credential public key is not a COSE key this crate accepts.
     PublicKey(&'static str),
-    /// The credential's algorithm is not one the relying party allows (§7.1 step 19).
+    /// The credential's algorithm is not one the relying party allows (§7.1 step 20).
     AlgorithmNotAllowed(i64),
     /// The attestation statement format is not one WebAuthn registers (§7.1 step 21).
     UnknownAttestationFormat(String),
@@ -67,13 +67,13 @@ pub enum Error {
     /// The attestation can't be verified by this crate (a certificate chain), and the relying
     /// party asked to refuse such attestations (§7.1 steps 22–24).
     AttestationNotVerified(String),
-    /// The signature is malformed or doesn't verify (§7.2 step 22).
+    /// The signature is malformed or doesn't verify (§7.2 step 21).
     Signature,
     /// The user handle in the response is not the credential's owner, or is missing where the
     /// user was identified by the credential (§7.2 step 6).
     UserHandle,
     /// The signature counter didn't increase, which can mean a cloned authenticator (§7.2 step
-    /// 23).
+    /// 22).
     CounterNotIncreased { stored: u32, received: u32 },
 }
 
