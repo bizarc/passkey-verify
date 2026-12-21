@@ -36,9 +36,9 @@
 //! - storing the updated counter and backup state after each sign-in (§7.2 step 24).
 //!
 //! What it doesn't verify: attestation certificate chains (`packed` with `x5c`, `tpm`,
-//! `android-key`, `android-safetynet`, `fido-u2f`, `apple`). Consumer passkeys are registered
-//! with `attestation: "none"`, and browsers then send no chain. A chain that does arrive is
-//! reported as [`Attestation::Unverified`], or refused if the relying party says so.
+//! `android-key`, `android-safetynet`, `fido-u2f`, `apple`, `compound`). Consumer passkeys are
+//! registered with `attestation: "none"`, and browsers then send no chain. A chain that does
+//! arrive is reported as [`Attestation::Unverified`], or refused if the relying party says so.
 
 #![forbid(unsafe_code)]
 

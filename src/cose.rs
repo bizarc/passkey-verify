@@ -131,7 +131,9 @@ impl PublicKey {
                 if kty != Some(3) {
                     return Err(Error::PublicKey("RS256 needs an RSA key"));
                 }
-                if key.get_int(-3).is_some() {
+                // RFC 8230's private parameters: d (-3), p, q, dP, dQ, qInv, and the other
+                // primes with their r_i, d_i and t_i (-4 to -12). Any one gives a secret away.
+                if (-12..=-3).any(|label| key.get_int(label).is_some()) {
                     return Err(Error::PublicKey("the key carries a private part"));
                 }
                 let n = bytes(key, -1).ok_or(Error::PublicKey("no n"))?;
