@@ -152,6 +152,21 @@ fn client_data_must_carry_the_issued_challenge() {
 }
 
 #[test]
+fn client_data_challenge_must_be_the_exact_base64url_string() {
+    // §7.1 step 8, §7.2 step 12: C.challenge equals the base64url encoding of the challenge,
+    // which has no padding. The same bytes with a trailing `=` are refused. Found by the
+    // differential test (differential/): passkey-verify decoded the challenge and compared bytes.
+    let padded = |kind: &str| {
+        format!(
+            r#"{{"type":"{kind}","challenge":"{}=","origin":"{ORIGIN}","crossOrigin":false}}"#,
+            base64url(CHALLENGE)
+        )
+        .into_bytes()
+    };
+    client_data_rule(&rp(), plain, padded, Error::Challenge);
+}
+
+#[test]
 fn client_data_origin_must_be_exactly_one_on_the_list() {
     // Near misses of https://example.com: a trailing slash, another scheme, an explicit
     // default port, a subdomain, another case. Each is refused; only the exact string passes.
@@ -340,6 +355,30 @@ fn an_rs256_modulus_is_2048_to_4096_bits() {
     let mut long = vec![0xff; 513];
     long[0] = 0x01;
     assert_eq!(registering_with(&rsa(long)).unwrap_err(), size);
+}
+
+#[test]
+fn rs256_n_and_e_must_have_no_leading_zero() {
+    // RFC 8230 §4: n and e in the minimum number of octets. The test key passes; the same key
+    // with a zero byte before n, or before e, is refused. Found by the differential test.
+    let key = entries(&Key::rs256());
+    registering_with(&C::M(key.clone())).unwrap();
+    let error = Error::PublicKey("n or e is not in its fewest bytes");
+    for label in [-1, -2] {
+        let mut padded = key.clone();
+        for (k, v) in padded.iter_mut() {
+            if let (C::N(l), C::B(bytes)) = (&*k, v) {
+                if *l == label {
+                    bytes.insert(0, 0);
+                }
+            }
+        }
+        assert_eq!(
+            registering_with(&C::M(padded)).unwrap_err(),
+            error,
+            "{label}"
+        );
+    }
 }
 
 #[test]
@@ -788,6 +827,25 @@ fn cbor_floats_are_refused() {
 }
 
 #[test]
+fn cbor_numbers_must_be_in_their_shortest_form() {
+    // §2.4: decoders SHOULD reject CBOR not in the CTAP2 canonical form. The key's `kty` as
+    // 0x02, then as 0x18 0x02 (the same 2 in two bytes), is refused. Found by the differential
+    // test: SimpleWebAuthn refuses it.
+    let key = cbor(&Key::es256().cose());
+    assert_eq!(key[1..3], [0x01, 0x02]);
+    let authenticator = Authenticator::new(Key::es256());
+    let mut made = authenticator.register(CHALLENGE);
+    made.auth_data = authenticator.auth_data(RP_ID, VALID | AT, Some(&key));
+    register(&made).unwrap();
+    let long = [&key[..2], &[0x18, 0x02], &key[3..]].concat();
+    made.auth_data = authenticator.auth_data(RP_ID, VALID | AT, Some(&long));
+    assert_eq!(
+        register(&made).unwrap_err(),
+        Error::Cbor("a number is not in its shortest form")
+    );
+}
+
+#[test]
 fn cbor_indefinite_lengths_are_refused() {
     // The empty `none` statement as a definite map, then as an indefinite one.
     let made = Authenticator::new(Key::es256()).register(CHALLENGE);
@@ -853,6 +911,55 @@ fn cbor_lengths_are_checked_before_allocating() {
     assert_eq!(
         register_object(&made, &none_object(huge, auth_data)).unwrap_err(),
         Error::Cbor("a length runs past the end of the input")
+    );
+}
+
+#[test]
+fn client_data_is_read_with_utf_8_decode() {
+    // §7.1 step 5 and §7.2 step 9 run UTF-8 decode: a leading byte order mark is dropped and an
+    // invalid byte becomes U+FFFD, so neither refuses the client data by itself.
+    let bom = |json: Vec<u8>| [&b"\xEF\xBB\xBF"[..], &json].concat();
+    client_data_rule(
+        &rp(),
+        |kind| bom(client_json(kind, "")),
+        |kind| {
+            bom(client_json(
+                if kind == "webauthn.get" {
+                    "webauthn.create"
+                } else {
+                    "webauthn.get"
+                },
+                "",
+            ))
+        },
+        Error::ClientDataType,
+    );
+    // An invalid byte in a member that is not checked is harmless; in the challenge it no
+    // longer matches the one issued.
+    let invalid = |json: Vec<u8>, marker: &[u8]| {
+        let at = json
+            .windows(marker.len())
+            .position(|w| w == marker)
+            .unwrap();
+        let mut json = json;
+        json[at] = 0xff;
+        json
+    };
+    client_data_rule(
+        &rp(),
+        |kind| invalid(client_json(kind, r##","note":"#ab""##), b"#"),
+        |kind| {
+            let json = client_json(kind, "");
+            let challenge = base64url(CHALLENGE);
+            let at = json
+                .windows(challenge.len())
+                .position(|w| w == challenge.as_bytes())
+                .unwrap();
+            let mut json = json;
+            json[at] = 0xff;
+            json
+        },
+        Error::Challenge,
     );
 }
 

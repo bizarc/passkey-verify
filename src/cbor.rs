@@ -5,8 +5,9 @@
 //! `false` and `null`. It refuses tags, floats, `undefined`, indefinite lengths, duplicate map
 //! keys, invalid UTF-8 and nesting deeper than [`MAX_DEPTH`]. Every length is checked against the
 //! bytes that remain before anything is allocated, so a short input can't ask for a large buffer.
-//! It accepts integers and lengths that are not in their shortest form: the bytes that are signed
-//! or hashed are always the raw input, so the encoding can't change what is verified.
+//! Integers and lengths must be in their shortest form, as the CTAP2 canonical encoding that
+//! WebAuthn requires (§2.4: decoders SHOULD reject CBOR not in that form). The order of map keys
+//! is not checked.
 
 use crate::error::{Error, Result};
 
@@ -114,15 +115,26 @@ impl<'a> Reader<'a> {
 
     /// The argument of a head: the additional information, or the integer that follows it.
     fn argument(&mut self, info: u8) -> Result<u64> {
-        Ok(match info {
-            0..=23 => info as u64,
+        let n = match info {
+            0..=23 => return Ok(info as u64),
             24 => self.take(1)?[0] as u64,
             25 => u16::from_be_bytes(self.take(2)?.try_into().unwrap()) as u64,
             26 => u32::from_be_bytes(self.take(4)?.try_into().unwrap()) as u64,
             27 => u64::from_be_bytes(self.take(8)?.try_into().unwrap()),
             31 => return Err(Error::Cbor("indefinite lengths are not allowed")),
             _ => return Err(Error::Cbor("reserved additional information")),
-        })
+        };
+        // The smallest value each size may hold: anything less fits a shorter head.
+        let least = match info {
+            24 => 24,
+            25 => 0x100,
+            26 => 0x1_0000,
+            _ => 0x1_0000_0000,
+        };
+        if n < least {
+            return Err(Error::Cbor("a number is not in its shortest form"));
+        }
+        Ok(n)
     }
 
     /// A length, which can't exceed the bytes left: every byte or item takes at least one byte.
@@ -226,6 +238,9 @@ mod tests {
             &[0x5a, 0xff, 0xff, 0xff, 0xff], // a length past the end
             &[0x9b, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], // a huge array
             &[0x1c],                         // reserved additional information
+            &[0x18, 0x17],                   // 23 in two bytes
+            &[0x39, 0x00, 0xff],             // -256 in three bytes
+            &[0x5a, 0x00, 0x00, 0x00, 0x01, 0x00], // a one-byte length in five bytes
             &[],                             // nothing
         ];
         for bytes in refused {

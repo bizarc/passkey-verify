@@ -1,0 +1,26 @@
+[package]
+name = "passkey-verify-differential"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Runs passkey-verify, webauthn-rs and SimpleWebAuthn on the same WebAuthn responses. Not published."
+publish = false
+
+# Its own workspace, like ../fuzz: the other libraries never enter passkey-verify's build, its
+# Cargo.lock or what it publishes.
+[workspace]
+members = ["."]
+
+[dependencies]
+passkey-verify = { path = ".." }
+# The other Rust library, pinned to its newest release. Its core crate verifies from raw inputs.
+webauthn-rs-core = "=0.6.3"
+url = "2"
+serde = "1"
+serde_json = "1.0.157"
+sha2 = "0.11"
+base64 = "0.22"
+# The software authenticator of ../tests/common, which this harness builds the corpus with.
+ed25519-dalek = { version = "3", default-features = false }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.10", features = ["pkcs1v15", "encoding"] }

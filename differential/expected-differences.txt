@@ -1,0 +1,374 @@
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/android-key-es256/auth/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/android-key-es256/reg/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/apple-es256/auth/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/apple-es256/reg/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/fido-u2f-es256/auth/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/fido-u2f-es256/reg/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/tpm-es256/auth/valid/unverified-accepted
+SimpleWebAuthn	certificate attestation, accepted unverified by request	w3c/tpm-es256/reg/valid/unverified-accepted
+SimpleWebAuthn	rawId required	eddsa-none/reg/rawId/missing
+SimpleWebAuthn	rawId required	eddsa-packed/reg/rawId/missing
+SimpleWebAuthn	rawId required	eddsa/auth/rawId/missing
+SimpleWebAuthn	rawId required	es256-none/reg/rawId/missing
+SimpleWebAuthn	rawId required	es256-packed/reg/rawId/missing
+SimpleWebAuthn	rawId required	es256/auth/rawId/missing
+SimpleWebAuthn	rawId required	rs256-none/reg/rawId/missing
+SimpleWebAuthn	rawId required	rs256-packed/reg/rawId/missing
+SimpleWebAuthn	rawId required	rs256/auth/rawId/missing
+SimpleWebAuthn	tokenBinding status checked	eddsa-none/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	eddsa-none/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	eddsa-packed/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	eddsa-packed/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	eddsa/auth/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	eddsa/auth/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	es256-none/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	es256-none/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	es256-packed/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	es256-packed/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	es256/auth/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	es256/auth/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	rs256-none/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	rs256-none/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	rs256-packed/reg/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	rs256-packed/reg/member/tokenBinding-string
+SimpleWebAuthn	tokenBinding status checked	rs256/auth/member/tokenBinding-bogus
+SimpleWebAuthn	tokenBinding status checked	rs256/auth/member/tokenBinding-string
+webauthn-rs	ECDAA packed attestation	eddsa-packed/reg/packed/ecdaaKeyId
+webauthn-rs	ECDAA packed attestation	es256-packed/reg/packed/ecdaaKeyId
+webauthn-rs	ECDAA packed attestation	rs256-packed/reg/packed/ecdaaKeyId
+webauthn-rs	RSA exponent must be 3 bytes	rs256-none/reg/key/e-three
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/packed-eddsa/auth/valid/unverified-accepted
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/packed-eddsa/reg/valid/unverified-accepted
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/packed-rs256/auth/valid/unverified-accepted
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/packed-rs256/reg/valid/unverified-accepted
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/tpm-es256/auth/valid/unverified-accepted
+webauthn-rs	certificate attestation, accepted unverified by request	w3c/tpm-es256/reg/valid/unverified-accepted
+webauthn-rs	client data not read with UTF-8 decode	eddsa-none/reg/flip/clientDataJSON/23
+webauthn-rs	client data not read with UTF-8 decode	eddsa-none/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	eddsa-none/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	eddsa-packed/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	eddsa-packed/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	es256-none/reg/flip/clientDataJSON/20
+webauthn-rs	client data not read with UTF-8 decode	es256-none/reg/flip/clientDataJSON/33
+webauthn-rs	client data not read with UTF-8 decode	es256-none/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	es256-none/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	es256-packed/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	es256-packed/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	es256/auth/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	es256/auth/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	rs256-none/reg/flip/clientDataJSON/55
+webauthn-rs	client data not read with UTF-8 decode	rs256-none/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	rs256-none/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	rs256-packed/reg/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	rs256-packed/reg/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	rs256/auth/flip/clientDataJSON-resigned/4
+webauthn-rs	client data not read with UTF-8 decode	rs256/auth/flip/clientDataJSON-resigned/53
+webauthn-rs	client data not read with UTF-8 decode	rs256/auth/json/byte-order-mark
+webauthn-rs	client data not read with UTF-8 decode	rs256/auth/json/invalid-utf-8
+webauthn-rs	client data not read with UTF-8 decode	w3c/none-es256/reg/flip/clientDataJSON/27
+webauthn-rs	client data not read with UTF-8 decode	w3c/none-es256/reg/flip/clientDataJSON/31
+webauthn-rs	duplicate client data members	eddsa-none/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	eddsa-none/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	eddsa-none/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	eddsa-packed/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	eddsa-packed/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	eddsa-packed/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	es256-none/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	es256-none/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	es256-none/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	es256-packed/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	es256-packed/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	es256-packed/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	es256/auth/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	es256/auth/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	es256/auth/duplicate/type-last-good
+webauthn-rs	duplicate client data members	rs256-none/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	rs256-none/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	rs256-none/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	rs256-packed/reg/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	rs256-packed/reg/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	rs256-packed/reg/duplicate/type-last-good
+webauthn-rs	duplicate client data members	rs256/auth/duplicate/challenge-last-good
+webauthn-rs	duplicate client data members	rs256/auth/duplicate/origin-last-good
+webauthn-rs	duplicate client data members	rs256/auth/duplicate/type-last-good
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/aaguid/other
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/aaguid/zero
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/challenge/escaped
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/credentialId/1023-bytes
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/crossOrigin/missing
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/crossOrigin/null
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/extensions/credProtect
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/extensions/empty-map
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/extensions/unknown
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flags/eligible-not-backed-up
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flags/not-backup-eligible
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flags/toggle-BS
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flags/toggle-RFU1
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flags/toggle-RFU2
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/101
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/105
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/106
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/109
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/111
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/113
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/116
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/117
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/118
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/16
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/17
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/18
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/33
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/36
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/37
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/49
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/5
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/50
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/51
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/56
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/59
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/6
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/67
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/68
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/7
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/82
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/84
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/85
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/86
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/attestationObject/94
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/103
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/104
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/105
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/107
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/114
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/116
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/117
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/119
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/16
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/21
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/29
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/41
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/43
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/49
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/52
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/56
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/57
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/58
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/60
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/61
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/63
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/66
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/69
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/7
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/70
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/71
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/73
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/76
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/79
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/8
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/80
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/85
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/89
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/9
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/91
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/93
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/94
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/authenticatorData/99
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/11
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/18
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/40
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/44
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/53
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/76
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/8
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/flip/clientDataJSON/97
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/id/padded
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/id/standard-alphabet
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/json/reordered
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/json/trailing-space
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/json/whitespace
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/key/reordered
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/key/text-label
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/key/unknown-label
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/member/tokenBinding-bogus
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/member/tokenBinding-present
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/member/tokenBinding-supported
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/member/unknown
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/none/as-packed-self
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/object/epAtt
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/object/reordered
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/object/unknown-member
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/signCount/max
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/signCount/one
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/type/escaped
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/userHandle/64-bytes
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/valid
+webauthn-rs	no Ed25519 keys	eddsa-none/reg/valid/uv-preferred
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/aaguid/other
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/aaguid/zero
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/challenge/escaped
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/credentialId/1023-bytes
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/crossOrigin/missing
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/crossOrigin/null
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/extensions/credProtect
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/extensions/empty-map
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/extensions/unknown
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flags/eligible-not-backed-up
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flags/not-backup-eligible
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flags/toggle-BS
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flags/toggle-RFU1
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flags/toggle-RFU2
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/104
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/113
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/114
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/12
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/13
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/14
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/15
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/17
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/19
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/20
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/24
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/25
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/27
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/39
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/50
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/authenticatorData-resigned/63
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/109
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/110
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/115
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/14
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/21
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/3
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/30
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/37
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/39
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/40
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/59
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/66
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/77
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/87
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/flip/clientDataJSON-resigned/92
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/id/padded
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/id/standard-alphabet
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/json/reordered
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/json/trailing-space
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/json/whitespace
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/key/reordered
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/key/text-label
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/key/unknown-label
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/member/tokenBinding-bogus
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/member/tokenBinding-present
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/member/tokenBinding-supported
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/member/unknown
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/object/epAtt
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/object/reordered
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/object/unknown-member
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/packed/unknown-member
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/signCount/max
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/signCount/one
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/type/escaped
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/userHandle/64-bytes
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/valid
+webauthn-rs	no Ed25519 keys	eddsa-packed/reg/valid/uv-preferred
+webauthn-rs	no Ed25519 keys	eddsa/auth/challenge/escaped
+webauthn-rs	no Ed25519 keys	eddsa/auth/crossOrigin/missing
+webauthn-rs	no Ed25519 keys	eddsa/auth/crossOrigin/null
+webauthn-rs	no Ed25519 keys	eddsa/auth/duplicate/challenge-last-good
+webauthn-rs	no Ed25519 keys	eddsa/auth/duplicate/origin-last-good
+webauthn-rs	no Ed25519 keys	eddsa/auth/duplicate/type-last-good
+webauthn-rs	no Ed25519 keys	eddsa/auth/extensions/credProtect
+webauthn-rs	no Ed25519 keys	eddsa/auth/extensions/empty-map
+webauthn-rs	no Ed25519 keys	eddsa/auth/extensions/unknown
+webauthn-rs	no Ed25519 keys	eddsa/auth/flags/toggle-BS
+webauthn-rs	no Ed25519 keys	eddsa/auth/flags/toggle-RFU1
+webauthn-rs	no Ed25519 keys	eddsa/auth/flags/toggle-RFU2
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/103
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/111
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/117
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/19
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/28
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/3
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/45
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/49
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/5
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/55
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/69
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/7
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/73
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/74
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/79
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/84
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/authenticatorData-resigned/95
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/0
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/104
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/119
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/12
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/15
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/20
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/28
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/34
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/35
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/39
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/40
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/42
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/43
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/53
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/54
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/55
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/58
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/71
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/77
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/90
+webauthn-rs	no Ed25519 keys	eddsa/auth/flip/clientDataJSON-resigned/98
+webauthn-rs	no Ed25519 keys	eddsa/auth/id/padded
+webauthn-rs	no Ed25519 keys	eddsa/auth/id/standard-alphabet
+webauthn-rs	no Ed25519 keys	eddsa/auth/json/byte-order-mark
+webauthn-rs	no Ed25519 keys	eddsa/auth/json/invalid-utf-8
+webauthn-rs	no Ed25519 keys	eddsa/auth/json/reordered
+webauthn-rs	no Ed25519 keys	eddsa/auth/json/trailing-space
+webauthn-rs	no Ed25519 keys	eddsa/auth/json/whitespace
+webauthn-rs	no Ed25519 keys	eddsa/auth/member/tokenBinding-bogus
+webauthn-rs	no Ed25519 keys	eddsa/auth/member/tokenBinding-present
+webauthn-rs	no Ed25519 keys	eddsa/auth/member/tokenBinding-string
+webauthn-rs	no Ed25519 keys	eddsa/auth/member/tokenBinding-supported
+webauthn-rs	no Ed25519 keys	eddsa/auth/member/unknown
+webauthn-rs	no Ed25519 keys	eddsa/auth/rawId/missing
+webauthn-rs	no Ed25519 keys	eddsa/auth/signCount/max
+webauthn-rs	no Ed25519 keys	eddsa/auth/topOrigin/allowed
+webauthn-rs	no Ed25519 keys	eddsa/auth/type/escaped
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid/counter-up
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid/no-counter
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid/not-backed-up
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid/user-known
+webauthn-rs	no Ed25519 keys	eddsa/auth/valid/user-known-no-handle
+webauthn-rs	no allowed top-level origins	eddsa-none/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	eddsa-packed/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	es256-none/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	es256-packed/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	rs256-none/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	rs256-packed/reg/topOrigin/allowed
+webauthn-rs	no allowed top-level origins	w3c/none-es256-topOrigin/auth/valid/top-origin-allowed
+webauthn-rs	no allowed top-level origins	w3c/none-es256-topOrigin/reg/valid/top-origin-allowed
+webauthn-rs	rawId required	eddsa-none/reg/rawId/missing
+webauthn-rs	rawId required	eddsa-packed/reg/rawId/missing
+webauthn-rs	rawId required	es256-none/reg/rawId/missing
+webauthn-rs	rawId required	es256-packed/reg/rawId/missing
+webauthn-rs	rawId required	es256/auth/rawId/missing
+webauthn-rs	rawId required	rs256-none/reg/rawId/missing
+webauthn-rs	rawId required	rs256-packed/reg/rawId/missing
+webauthn-rs	rawId required	rs256/auth/rawId/missing
+webauthn-rs	tokenBinding must be an object	eddsa-none/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	eddsa-packed/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	es256-none/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	es256-packed/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	es256/auth/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	rs256-none/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	rs256-packed/reg/member/tokenBinding-string
+webauthn-rs	tokenBinding must be an object	rs256/auth/member/tokenBinding-string
+webauthn-rs	typed extension outputs	eddsa-none/reg/extensions/credProtect-text
+webauthn-rs	typed extension outputs	eddsa-packed/reg/extensions/credProtect-text
+webauthn-rs	typed extension outputs	es256-none/reg/extensions/credProtect-text
+webauthn-rs	typed extension outputs	es256-packed/reg/extensions/credProtect-text
+webauthn-rs	typed extension outputs	rs256-none/reg/extensions/credProtect-text
+webauthn-rs	typed extension outputs	rs256-packed/reg/extensions/credProtect-text

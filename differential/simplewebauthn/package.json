@@ -1,0 +1,10 @@
+{
+  "name": "passkey-verify-differential-simplewebauthn",
+  "private": true,
+  "type": "module",
+  "description": "Runs @simplewebauthn/server on the differential corpus.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@simplewebauthn/server": "14.2.1"
+  }
+}

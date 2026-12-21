@@ -16,16 +16,19 @@ fn field(text: &str, name: &str) -> Vec<u8> {
 
 /// Checks the client data as §7.1 steps 7–11 and §7.2 steps 11–14 ask, and gives its challenge.
 fn client_data(rp: &RelyingParty, raw: &[u8], kind: &str, challenge: &[u8]) {
+    // UTF-8 decode (§7.1 step 5, §7.2 step 9): a leading byte order mark is dropped and invalid
+    // bytes become U+FFFD.
+    let text = String::from_utf8_lossy(raw.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(raw));
     let data: serde_json::Value =
-        serde_json::from_slice(raw).expect("accepted client data that is not JSON");
+        serde_json::from_str(&text).expect("accepted client data that is not JSON");
     assert_eq!(data["type"], kind, "accepted client data of another type");
     let sent = data["challenge"]
         .as_str()
         .expect("accepted client data without a challenge");
     assert_eq!(
-        from_base64url(sent).ok().as_deref(),
-        Some(challenge),
-        "accepted client data for another challenge"
+        sent,
+        passkey_verify::base64url(challenge),
+        "accepted client data for another challenge, or one not written as base64url"
     );
     let origin = data["origin"]
         .as_str()
