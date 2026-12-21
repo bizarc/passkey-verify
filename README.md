@@ -42,7 +42,7 @@ registration, §7.2 authentication), and each `Error` variant names its step.
   RS256 (2048 to 4096 bits). Keys that carry private parts are refused.
 - **Attestation:** `none`, and `packed` self-attestation, are verified. Certificate-based
   attestation (`packed` with `x5c`, `tpm`, `android-key`, `android-safetynet`, `fido-u2f`,
-  `apple`) is reported as unverified, or refused if you set
+  `apple`, `compound`) is reported as unverified, or refused if you set
   `accept_unverified_attestation` to false. Unknown formats are refused.
 - **Sign-ins:** the credential ID, the user handle against the credential's owner, the
   signature, the signature counter (it must go up when either side keeps one), and that
@@ -75,7 +75,8 @@ length checked against the input before anything is allocated.
 - The 15 test vectors of the WebAuthn Level 3 specification (§16), in
   `tests/data/w3c-test-vectors.json`, taken from the editor's draft on 11 December 2026.
 - A software authenticator that makes real ES256, EdDSA and RS256 responses, with a test
-  that each check refuses a response that breaks it.
+  that each check refuses a response that breaks it. [tests/RULES.md](tests/RULES.md) maps
+  each rule under "What it checks" to the test that breaks only that rule.
 - Mutation tests on stable Rust: thousands of random one-byte changes to valid responses.
   Nothing may panic, and no change to a signed sign-in may still verify.
 - Coverage-guided fuzz targets with `cargo fuzz`, in `fuzz/`: the CBOR decoder, authenticator
