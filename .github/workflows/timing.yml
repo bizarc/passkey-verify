@@ -1,0 +1,26 @@
+# The timing measurement on four kinds of machine. A hosted machine is shared, so this is read by
+# a person and holds up nothing.
+name: Timing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Name the processor
+        run: lscpu 2>/dev/null | grep "Model name" || sysctl -n machdep.cpu.brand_string
+      - run: cargo test --locked --release --test timing -- --ignored --nocapture
+        env:
+          TIMING_SECONDS: 2
