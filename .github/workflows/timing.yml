@@ -4,8 +4,6 @@ name: Timing
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/stronger-timing]
 
 permissions:
   contents: read
