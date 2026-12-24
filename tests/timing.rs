@@ -6,11 +6,15 @@
 //! code constant time?", 2017), and needs a quiet machine, so it runs only when asked for:
 //!
 //!     cargo test --release --test timing -- --ignored --nocapture
+//!
+//! `TIMING_RUNS` and `TIMING_SECONDS` change the 7 runs of 1 second for each row.
 
 mod common;
 
 use common::*;
-use passkey_verify::{base64url, AuthenticationResponse, Credential, Error, Flow, RelyingParty};
+use passkey_verify::{
+    base64url, from_base64url, AuthenticationResponse, Credential, Error, Flow, RelyingParty,
+};
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
@@ -81,12 +85,15 @@ fn a_wrong_value_is_refused_wherever_it_differs() {
     }
 }
 
-/// Welch's t between the times of two classes, the largest over several cuts of the slow tail,
-/// and the mean time of each class.
+/// Above this the two times differ. Below it, this many measurements saw nothing.
+const LIMIT: f64 = 4.5;
+
+/// Welch's t between the times of two classes, with its sign: the one furthest from zero over
+/// several cuts of the slow tail. And the mean time of each class.
 fn compare(times: &[(usize, f64)]) -> (f64, [f64; 2]) {
     let mut sorted: Vec<f64> = times.iter().map(|(_, t)| *t).collect();
     sorted.sort_by(f64::total_cmp);
-    let (mut largest, mut shown) = (0f64, [0.0; 2]);
+    let (mut furthest, mut shown) = (0f64, [0.0; 2]);
     for cut in [1.0, 0.99, 0.95, 0.9, 0.75, 0.5] {
         let most = sorted[((sorted.len() - 1) as f64 * cut) as usize];
         let class = |wanted: usize| {
@@ -98,62 +105,134 @@ fn compare(times: &[(usize, f64)]) -> (f64, [f64; 2]) {
         };
         let ((a, va), (b, vb)) = (class(0), class(1));
         if va + vb > 0.0 {
-            largest = largest.max(((a - b) / (va + vb).sqrt()).abs());
+            let t = (a - b) / (va + vb).sqrt();
+            if t.abs() > furthest.abs() {
+                furthest = t;
+            }
         }
         if cut == 0.9 {
             shown = [a, b];
         }
     }
-    (largest, shown)
+    (furthest, shown)
 }
 
-/// Times a sign-in that is refused for a value wrong in its first byte, or in its last. Both are
-/// written to the same place in memory before each measurement.
-fn measure(
+/// Times `refused` over a text of one class or the other, picked at random. Both are written to
+/// the same place in memory before each measurement. Prints the runs as a row of a table, and
+/// gives the median of t: a leak has one sign and shows in each run, and noise does not.
+fn measure<T>(
     name: &str,
-    held: &[u8],
-    place: impl Fn(&mut AuthenticationResponse) -> &mut String,
+    sent: [String; 2],
+    mut to: T,
+    place: impl Fn(&mut T) -> &mut String,
+    refused: impl Fn(&T) -> bool,
 ) -> f64 {
-    let (rp, credential, mut response) = sign_in();
-    let wrong = [0, held.len() - 1].map(|at| base64url(&wrong_at(held, at)));
-    let mut random = Rng(0x9e37_79b9_7f4a_7c15);
-    let mut times = Vec::new();
-    let end = Instant::now() + Duration::from_secs(10);
-    while Instant::now() < end {
-        for _ in 0..64 {
-            let class = (random.next() >> 63) as usize;
-            let sent = place(&mut response);
-            sent.clear();
-            sent.push_str(&wrong[class]);
-            let from = Instant::now();
-            for _ in 0..8 {
-                let refused = rp.authenticate(
-                    black_box(&response),
-                    CHALLENGE,
-                    &credential,
-                    Flow::Discoverable,
-                );
-                assert!(black_box(refused).is_err());
-            }
-            times.push((class, from.elapsed().as_nanos() as f64 / 8.0));
-        }
-    }
-    times.drain(..times.len() / 50);
-    let (t, [first, last]) = compare(&times);
-    println!(
-        "{name}: {} measurements, wrong first {first:.2} ns, wrong last {last:.2} ns, |t| {t:.2}",
-        times.len()
+    let number = |name, or| std::env::var(name).map_or(or, |v| v.parse().unwrap());
+    let (runs, seconds) = (
+        number("TIMING_RUNS", 7.0) as u64,
+        number("TIMING_SECONDS", 1.0),
     );
-    t
+    let (mut all, mut means, mut measured) = (Vec::new(), [0.0; 2], 0);
+    for run in 0..runs {
+        let mut random = Rng(0x9e37_79b9_7f4a_7c15 ^ (run << 7));
+        let mut times = Vec::new();
+        let end = Instant::now() + Duration::from_secs_f64(seconds);
+        while Instant::now() < end {
+            for _ in 0..64 {
+                let class = (random.next() >> 63) as usize;
+                let text = place(&mut to);
+                text.clear();
+                text.push_str(&sent[class]);
+                let from = Instant::now();
+                for _ in 0..8 {
+                    assert!(black_box(refused(black_box(&to))));
+                }
+                times.push((class, from.elapsed().as_nanos() as f64 / 8.0));
+            }
+        }
+        times.drain(..times.len() / 50);
+        let (t, shown) = compare(&times);
+        all.push(t);
+        measured += times.len();
+        means = [0, 1].map(|c| means[c] + shown[c] / runs as f64);
+    }
+    all.sort_by(f64::total_cmp);
+    let median = (all[(all.len() - 1) / 2] + all[all.len() / 2]) / 2.0;
+    println!(
+        "| {name} | {} | {:.2} ns | {:.2} ns | {median:.2} | {:.2} | {} of {runs} |",
+        measured / all.len(),
+        means[0],
+        means[1],
+        all[0].abs().max(all[all.len() - 1].abs()),
+        all.iter().filter(|t| t.abs() > LIMIT).count(),
+    );
+    median
 }
 
 #[test]
-#[ignore = "a measurement of about 20 seconds, for a release build on a quiet machine"]
+#[ignore = "a measurement of about a minute, for a release build on a quiet machine"]
 fn the_time_does_not_tell_where_a_wrong_value_differs() {
-    let handle = measure("user handle, 64 bytes", &HANDLE, |r| {
-        r.response.user_handle.as_mut().unwrap()
-    });
-    let id = measure("credential ID, 1023 bytes", &ID, |r| &mut r.id);
-    // Above 4.5 the two times differ. Below it, this many measurements saw nothing.
-    assert!(handle < 4.5 && id < 4.5);
+    println!("| what is wrong | measurements in a run | wrong first | wrong last | median t | largest abs(t) | runs above {LIMIT} |");
+    println!("|---|---|---|---|---|---|---|");
+    // A value wrong in its first byte, and in its last.
+    let ends = |held: &[u8]| [0, held.len() - 1].map(|at| base64url(&wrong_at(held, at)));
+    // The comparison up to 0.1.2, alone, which stops at the first byte that differs. This is
+    // what the method must see.
+    let plain = |name: &str, held: &[u8]| {
+        measure(
+            name,
+            ends(held),
+            String::new(),
+            |sent| sent,
+            |sent| from_base64url(sent).unwrap() != black_box(held),
+        )
+    };
+    let control = plain("control: `==`, 1023 bytes", &ID);
+    plain("control: `==`, 64 bytes", &HANDLE);
+
+    let (rp, credential, right) = sign_in();
+    let refused = |response: &AuthenticationResponse| {
+        rp.authenticate(response, CHALLENGE, &credential, Flow::Discoverable)
+            .is_err()
+    };
+    // The same text in both classes: what the machine gives where there is nothing to see.
+    let [first, _] = ends(&ID);
+    let null = measure(
+        "null: credential ID, wrong first in both",
+        [first.clone(), first],
+        right.clone(),
+        |r| &mut r.id,
+        refused,
+    );
+    let challenge = measure(
+        "challenge, 32 bytes",
+        [0, CHALLENGE.len() - 1].map(|at| {
+            base64url(&client_data(
+                "webauthn.get",
+                &wrong_at(CHALLENGE, at),
+                ORIGIN,
+            ))
+        }),
+        right.clone(),
+        |r| &mut r.response.client_data_json,
+        refused,
+    );
+    let handle = measure(
+        "user handle, 64 bytes",
+        ends(&HANDLE),
+        right.clone(),
+        |r| r.response.user_handle.as_mut().unwrap(),
+        refused,
+    );
+    let id = measure(
+        "credential ID, 1023 bytes",
+        ends(&ID),
+        right.clone(),
+        |r| &mut r.id,
+        refused,
+    );
+    assert!(control.abs() > LIMIT, "the method sees nothing here");
+    for t in [null, challenge, handle, id] {
+        assert!(t.abs() < LIMIT);
+    }
 }
