@@ -119,14 +119,14 @@ fn compare(times: &[(usize, f64)]) -> (f64, [f64; 2]) {
 
 /// Times `refused` over a text of one class or the other, picked at random. Both are written to
 /// the same place in memory before each measurement. Prints the runs as a row of a table, and
-/// gives the median of t: a leak has one sign and shows in each run, and noise does not.
+/// gives whether the two differ: whether most of the runs are above the limit.
 fn measure<T>(
     name: &str,
     sent: [String; 2],
     mut to: T,
     place: impl Fn(&mut T) -> &mut String,
     refused: impl Fn(&T) -> bool,
-) -> f64 {
+) -> bool {
     let number = |name, or| std::env::var(name).map_or(or, |v| v.parse().unwrap());
     let (runs, seconds) = (
         number("TIMING_RUNS", 7.0) as u64,
@@ -157,6 +157,7 @@ fn measure<T>(
         means = [0, 1].map(|c| means[c] + shown[c] / runs as f64);
     }
     all.sort_by(f64::total_cmp);
+    let above = all.iter().filter(|t| t.abs() > LIMIT).count();
     let median = (all[(all.len() - 1) / 2] + all[all.len() / 2]) / 2.0;
     println!(
         "| {name} | {} | {:.2} ns | {:.2} ns | {median:.2} | {:.2} | {} of {runs} |",
@@ -164,9 +165,9 @@ fn measure<T>(
         means[0],
         means[1],
         all[0].abs().max(all[all.len() - 1].abs()),
-        all.iter().filter(|t| t.abs() > LIMIT).count(),
+        above,
     );
-    median
+    above * 2 > all.len()
 }
 
 #[test]
@@ -231,8 +232,6 @@ fn the_time_does_not_tell_where_a_wrong_value_differs() {
         |r| &mut r.id,
         refused,
     );
-    assert!(control.abs() > LIMIT, "the method sees nothing here");
-    for t in [null, challenge, handle, id] {
-        assert!(t.abs() < LIMIT);
-    }
+    assert!(control, "the method sees nothing here");
+    assert!(!null && !challenge && !handle && !id);
 }

@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Name the processor
+        run: lscpu 2>/dev/null | grep "Model name" || sysctl -n machdep.cpu.brand_string
       - run: cargo test --locked --release --test timing -- --ignored --nocapture
         env:
           TIMING_SECONDS: 2
