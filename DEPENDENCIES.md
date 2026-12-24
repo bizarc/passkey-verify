@@ -1,18 +1,18 @@
 # Dependencies
 
-Each crate that a lock file of this repository names: passkey-verify, its fuzz targets and its `differential` harness. There are 225, counted by crate and version line: 55 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries a recommendation, and the maintainer decides.
+Each crate that a lock file of this repository names: passkey-verify, its fuzz targets and its `differential` harness. There are 225, counted by crate and version line: 55 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries the recommendation, and the maintainer decides.
 
-**Decisions of the maintainer: pending.** The flagged crates have one decision each. The rest are recommended as "keep", to decide together.
+**Decided by the maintainer on 24 December 2026:** every recommendation here is accepted. The flagged crates have one decision each, and the rest are kept.
 
 ## Flagged crates
 
 | Crate | Why it is flagged | Recommended | Reason, and when to look again | Decision |
 |---|---|---|---|---|
-| `p256` | Verifies ES256. Its README says it was never independently audited. | keep | The RustCrypto team owns it. This crate only verifies with it, so it handles no private key. | pending |
-| `rsa` | Verifies RS256. RUSTSEC-2023-0071 (a timing leak) was reported against its private key operations. | keep | This crate only verifies with it, and a verification holds no secret. The RustCrypto team owns it, and version 0.10 was released in November 2026. | pending |
-| `crypto-primes` | Comes in with `rsa` to generate keys, which this crate does not do. Two owners and no team. | keep | `rsa` 0.10 depends on it in every configuration, so it cannot be dropped alone. The verification path does not call it. | pending |
-| `subtle` | Compares the challenge, the user handle and the credential ID in constant time. No release since June 2024. | keep | It is small and finished, and a team owns it. `ed25519-dalek` brings it in without this crate. | pending |
-| `webauthn-rs-core` | Used only by the `differential` harness, and brings in most of its crates. Some are licensed MPL-2.0. | keep | It is the other implementation that the harness compares with, pinned to one version. No release of passkey-verify contains it. | pending |
+| `p256` | Verifies ES256. Its README says it was never independently audited. | keep | The RustCrypto team owns it. This crate only verifies with it, so it handles no private key. | keep |
+| `rsa` | Verifies RS256. RUSTSEC-2023-0071 (a timing leak) was reported against its private key operations. | keep | This crate only verifies with it, and a verification holds no secret. The RustCrypto team owns it, and version 0.10 was released in November 2026. | keep |
+| `crypto-primes` | Comes in with `rsa` to generate keys, which this crate does not do. Two owners and no team. | keep | `rsa` 0.10 depends on it in every configuration, so it cannot be dropped alone. The verification path does not call it. | keep |
+| `subtle` | Compares the challenge, the user handle and the credential ID in constant time. No release since June 2024. | keep | It is small and finished, and a team owns it. `ed25519-dalek` brings it in without this crate. | keep |
+| `webauthn-rs-core` | Used only by the `differential` harness, and brings in most of its crates. Some are licensed MPL-2.0. | keep | It is the other implementation that the harness compares with, pinned to one version. No release of passkey-verify contains it. | keep |
 
 ## How the check holds
 
