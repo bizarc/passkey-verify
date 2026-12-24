@@ -4,7 +4,7 @@ What was checked in passkey-verify, with the command for each result, the machin
 does not show. 24 December 2026, with rustc 1.101.0, at commit
 [`102633b`](https://github.com/bizarc/passkey-verify/commit/102633b).
 
-**The fix below came after release 0.1.2.** A user of 0.1.2 or earlier does not have it.
+**The fix below is in release 0.1.3.** A user of 0.1.2 or earlier does not have it.
 
 These are the checks of the project itself. They are not an independent audit, and there was none.
 

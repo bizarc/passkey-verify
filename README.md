@@ -2,7 +2,7 @@
 
 Verifies WebAuthn passkey registrations and sign-ins for a relying party, in pure Rust.
 
-**Status: 0.1.0, not yet reviewed by anyone outside the project.** It passes the W3C
+**Status: 0.1.3, not yet reviewed by anyone outside the project.** It passes the W3C
 specification's test vectors and its own tests, but no outside security review has been
 done. Read the code before you rely on it.
 
