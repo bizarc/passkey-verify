@@ -58,6 +58,7 @@ use base64::engine::{general_purpose::GeneralPurpose, DecodePaddingMode, General
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
 
 /// The largest client data this crate reads.
 pub const MAX_CLIENT_DATA: usize = 16 * 1024;
@@ -85,6 +86,13 @@ pub fn base64url(bytes: &[u8]) -> String {
 /// Bytes from base64url. Padding is optional; stray bits and other alphabets are refused.
 pub fn from_base64url(text: &str) -> std::result::Result<Vec<u8>, base64::DecodeError> {
     BASE64URL.decode(text)
+}
+
+/// Whether what a browser sent is what the relying party holds: a challenge, a user handle or a
+/// credential ID. These are compared before the signature is checked, so anyone can try values.
+/// The time tells whether the lengths agree, and not where the first difference is.
+fn same(sent: &[u8], held: &[u8]) -> bool {
+    sent.ct_eq(held).into()
 }
 
 /// A base64url field of a response, refused before decoding if it is larger than `max` bytes.
@@ -161,7 +169,7 @@ impl RelyingParty {
             .get("challenge")
             .and_then(|c| c.as_str())
             .ok_or(Error::Challenge)?;
-        if sent != base64url(challenge) {
+        if !same(sent.as_bytes(), base64url(challenge).as_bytes()) {
             return Err(Error::Challenge);
         }
         let origin = data
@@ -351,7 +359,8 @@ impl RelyingParty {
         // Step 6: the user handle, when the authenticator returns one, names the owner.
         match &response.response.user_handle {
             Some(handle) => {
-                if field(handle, "userHandle", MAX_USER_HANDLE)? != credential.user_handle {
+                let handle = field(handle, "userHandle", MAX_USER_HANDLE)?;
+                if !same(&handle, &credential.user_handle) {
                     return Err(Error::UserHandle);
                 }
             }
@@ -537,11 +546,11 @@ pub struct AssertionResponse {
 }
 
 fn check_id(id: &str, raw_id: Option<&str>, expected: &[u8]) -> Result<()> {
-    if field(id, "id", authdata::MAX_CREDENTIAL_ID)? != expected {
+    if !same(&field(id, "id", authdata::MAX_CREDENTIAL_ID)?, expected) {
         return Err(Error::CredentialId);
     }
     if let Some(raw) = raw_id {
-        if field(raw, "rawId", authdata::MAX_CREDENTIAL_ID)? != expected {
+        if !same(&field(raw, "rawId", authdata::MAX_CREDENTIAL_ID)?, expected) {
             return Err(Error::CredentialId);
         }
     }

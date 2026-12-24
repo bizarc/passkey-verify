@@ -1,4 +1,9 @@
-# cargo-deny's policy for passkey-verify's dependencies, checked in CI (the dependencies job).
+# cargo-deny's policy for passkey-verify's dependencies and those of its fuzz targets and its
+# differential harness, checked in CI (the dependencies job).
+
+[graph]
+# Every feature, so that a dependency behind one is checked too.
+all-features = true
 
 [advisories]
 version = 2
@@ -25,10 +30,48 @@ allow = [
     "BSL-1.0",
 ]
 confidence-threshold = 0.9
+# Crates that no published crate contains, each with a license that is not in the list above.
+exceptions = [
+    { crate = "libfuzzer-sys", allow = ["NCSA"] },
+    { crate = "crypto-glue", allow = ["MPL-2.0"] },
+    { crate = "webauthn-attestation-ca", allow = ["MPL-2.0"] },
+    { crate = "webauthn-rs-core", allow = ["MPL-2.0"] },
+    { crate = "webauthn-rs-proto", allow = ["MPL-2.0"] },
+]
 
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
+# The fuzz targets and the differential harness name this crate by path alone.
+allow-wildcard-paths = true
+
+# A build script runs on the machine that compiles the crate. A crate that has one and is not named
+# here fails the check, and so does a crate that ships a compiled program. DEPENDENCIES.md holds the
+# decision on each dependency, and tools/check-dependencies.py holds the lock files to it.
+[bans.build]
+executables = "deny"
+allow-build-scripts = [
+    "cpufeatures",
+    "crunchy",
+    "curve25519-dalek",
+    "getrandom",
+    "icu_normalizer_data",
+    "icu_properties_data",
+    "libc",
+    "libfuzzer-sys",
+    "num-traits",
+    "proc-macro2",
+    "quote",
+    "rustversion",
+    "serde",
+    "serde_core",
+    "serde_json",
+    "thiserror",
+    "wasm-bindgen",
+    "wasm-bindgen-shared",
+    "zerocopy",
+    "zmij",
+]
 
 [sources]
 unknown-registry = "deny"

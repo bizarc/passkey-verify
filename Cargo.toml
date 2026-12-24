@@ -11,7 +11,7 @@ keywords = ["webauthn", "passkey", "fido2", "authentication"]
 categories = ["cryptography", "authentication"]
 # The fuzz and differential crates are their own workspaces (fuzz/Cargo.toml,
 # differential/Cargo.toml): never built or published with this one.
-exclude = ["fuzz/", "differential/"]
+exclude = ["fuzz/", "differential/", "tools/"]
 
 [dependencies]
 base64 = "0.22"
@@ -21,6 +21,8 @@ rsa = { version = "0.10", default-features = false, features = ["pkcs1v15"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11"
+# Comparisons whose time does not depend on what is compared. ed25519-dalek brings it in any case.
+subtle = { version = "2.6", default-features = false }
 
 [dev-dependencies]
 # For tests/rules.rs: scalar arithmetic to forge an Ed25519 signature that only a strict check
