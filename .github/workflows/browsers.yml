@@ -39,9 +39,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chrome, os: ubuntu-latest }
-          - { browser: firefox, os: ubuntu-latest }
-          - { browser: safari, os: macos-26 }
+          - { browser: chrome, os: ubuntu-latest, tests: scenarios }
+          - { browser: firefox, os: ubuntu-latest, tests: scenarios }
+          # Safari's virtual authenticator completes no ceremony: a shorter list of its own.
+          - { browser: safari, os: macos-latest, tests: safari }
     name: ${{ matrix.browser }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -60,4 +61,4 @@ jobs:
       - run: cargo build --locked
       - if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
-      - run: node --test --test-reporter=spec tests/scenarios.test.mjs
+      - run: node --test --test-reporter=spec tests/${{ matrix.tests }}.test.mjs

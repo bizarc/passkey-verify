@@ -30,8 +30,8 @@ jobs:
       - run: cargo build
 
   # Dependencies of the crate, its fuzz targets, its differential harness and its browser
-  # tests: known vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's lists, crates
-  # from anywhere but crates.io, and crates without a row in DEPENDENCIES.md.
+  # tests: known vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's
+  # lists, crates from anywhere but crates.io, and crates without a row in DEPENDENCIES.md.
   dependencies:
     runs-on: ubuntu-latest
     steps:

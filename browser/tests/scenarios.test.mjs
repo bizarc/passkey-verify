@@ -1,4 +1,4 @@
-// Real browsers, each with a virtual authenticator, against passkey-verify. What a refusal is
+// Chrome and Firefox, each with a virtual authenticator, against passkey-verify. What a refusal is
 // made from is a real response: the browser or the authenticator is put in the wrong state, and
 // no byte of a response is changed on the way.
 
@@ -173,7 +173,6 @@ scenario("the browser gives no response where it cannot verify the user", {}, as
 
 const DEVTOOLS = {
   firefox: [/unknown command/, "it has no command to break one flag or the signature"],
-  safari: [/unknown command/, "it has no command to break one flag or the signature"],
 };
 
 for (const [bit, rule, what] of [
