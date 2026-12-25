@@ -97,6 +97,9 @@ anything is allocated.
   valid and altered responses through all three. It fails if passkey-verify accepts one that
   another refuses, unless that difference is explained; see
   [differential/README.md](differential/README.md).
+- Real browsers, each with a virtual authenticator, in `browser/`: Chrome and Firefox register and sign
+  in, and Safari is tested in part. They run on every pull request and weekly; see
+  [browser/README.md](browser/README.md) and [RESULTS.md](RESULTS.md).
 
 ```sh
 cargo test
@@ -108,6 +111,7 @@ cargo build --target wasm32-unknown-unknown
 - Verifying attestation certificate chains, and the FIDO Metadata Service.
 - ES384, ES512 and Ed448 keys (the specification's vectors for them are refused today).
 - An outside security review.
+- A test with real devices: phones, laptops and security keys.
 
 ## Security
 

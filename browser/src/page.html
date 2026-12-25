@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>passkey-verify browser test</title>
+<h1>passkey-verify browser test</h1>
+<button id="run">Run</button>
+<script>
+"use strict";
+
+async function post(path, body) {
+  const answer = await fetch(path, { method: "POST", body: JSON.stringify(body) });
+  const json = await answer.json();
+  if (json.harness) throw new Error("harness: " + json.harness);
+  return json;
+}
+
+// The browser's own JSON form, which is what passkey-verify reads. PRF results are secrets of the
+// page: they stay here, and the test gets them only to compare one with another.
+function toJson(credential) {
+  const json = credential.toJSON();
+  const results = json.clientExtensionResults?.prf?.results;
+  if (results) delete json.clientExtensionResults.prf.results;
+  return { json, prf: results ? prfText(credential) : undefined };
+}
+
+function prfText(credential) {
+  const first = credential.getClientExtensionResults().prf.results.first;
+  return Array.from(new Uint8Array(first), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// One ceremony: `kind` is create or get, and `options` is the JSON form of the publicKey options
+// without the challenge. `challenge` answers another challenge than the one that was issued.
+async function ceremony({ kind, userHandle, options, challenge }) {
+  const begun = await post("/begin", { kind, userHandle });
+  const json = { ...options, challenge: challenge ?? begun.challenge };
+  const publicKey = kind === "create"
+    ? PublicKeyCredential.parseCreationOptionsFromJSON(json)
+    : PublicKeyCredential.parseRequestOptionsFromJSON(json);
+  let credential;
+  try {
+    credential = await navigator.credentials[kind]({ publicKey });
+  } catch (error) {
+    return { browserRefused: error.name, message: error.message };
+  }
+  const { json: response, prf } = toJson(credential);
+  return { ceremony: begun.ceremony, response, prf };
+}
+
+// What the tests call. A click starts it, since a browser may ask for one.
+let done;
+window.start = (args) => {
+  window.outcome = new Promise((resolve) => { done = resolve; });
+  document.querySelector("#run").onclick = () => {
+    ceremony(args).then(done, (error) => done({ pageError: String(error) }));
+  };
+};
+</script>
+</html>

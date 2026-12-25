@@ -1,6 +1,6 @@
 # Dependencies
 
-Each crate that a lock file of this repository names: passkey-verify, its fuzz targets and its `differential` harness. There are 225, counted by crate and version line: 55 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries the recommendation, and the maintainer decides.
+Each crate that a lock file of this repository names: passkey-verify, its fuzz targets, its `differential` harness and the server of its `browser` tests. There are 225, counted by crate and version line: 55 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries the recommendation, and the maintainer decides.
 
 **Decided by the maintainer on 24 December 2026:** every recommendation here is accepted. The flagged crates have one decision each, and the rest are kept.
 

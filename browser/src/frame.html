@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>A page that frames the relying party</title>
+<body>
+<script>
+"use strict";
+// Frames the page of the other origin, whose port the fragment names, and lets it use passkeys.
+const frame = document.createElement("iframe");
+frame.allow = "publickey-credentials-create *; publickey-credentials-get *";
+frame.src = `http://localhost:${location.hash.slice(1)}/`;
+document.body.append(frame);
+</script>
+</body>
+</html>

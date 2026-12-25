@@ -1,0 +1,64 @@
+name: browsers
+
+# Real browsers, each with a virtual authenticator, register and sign in to a relying party that
+# checks them with passkey-verify. Fails too if a browser learns something that browser/ lists as
+# out of its reach. See browser/README.md.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so that a new release of a browser shows up without a pull request.
+    - cron: "17 5 * * 4"
+  workflow_dispatch:
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome, os: ubuntu-latest, tests: scenarios }
+          - { browser: firefox, os: ubuntu-latest, tests: scenarios }
+          # Safari's virtual authenticator completes no ceremony: a shorter list of its own.
+          - { browser: safari, os: macos-latest, tests: safari }
+    name: ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: browser
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo build --locked
+      - if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - run: node --test --test-reporter=spec tests/${{ matrix.tests }}.test.mjs

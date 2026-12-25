@@ -1,12 +1,66 @@
-# Results: dependencies and timing
+# Results: browsers, dependencies and timing
 
 What was checked in passkey-verify, with the command for each result, the machine, and what the check
-does not show. 24 December 2026, with rustc 1.101.0, at commit
+does not show. The browsers were run on 25 December 2026, with the code of release 0.1.3. The rest is of
+24 December 2026, with rustc 1.101.0, at commit
 [`102633b`](https://github.com/bizarc/passkey-verify/commit/102633b).
 
-**The fix below is in release 0.1.3.** A user of 0.1.2 or earlier does not have it.
+**The timing fix below is in release 0.1.3.** A user of 0.1.2 or earlier does not have it.
 
 These are the checks of the project itself. They are not an independent audit, and there was none.
+
+## Real browsers, with virtual authenticators
+
+**Result: no defect found in passkey-verify.** Chrome and Firefox register and sign in, and each refusal
+that they can be made to cause is the right one. Safari was tested in part: its virtual authenticator
+completes no ceremony.
+
+A browser runs `navigator.credentials.create()` and `.get()` against a local server that checks the
+responses with passkey-verify. The browser or its authenticator is put in the wrong state, and no byte of
+a response is changed on the way.
+
+| What was tested | Chrome 159 (Linux) | Firefox 162 (Linux) | Safari 27.2 (macOS) |
+|---|---|---|---|
+| Registration and sign-in with ES256 | accepted | accepted | cannot run |
+| The same with EdDSA and with RS256 | accepted | cannot run | cannot run |
+| An algorithm that is not allowed | refused | refused | cannot run |
+| Another origin with the same RP ID; another challenge | refused | refused | refused |
+| Another RP ID | refused | refused | cannot run |
+| A sign-in in a cross-origin frame | refused, accepted if allowed | refused, accepted if allowed | refused |
+| A registration in a cross-origin frame | refused, accepted if allowed | refused, accepted if allowed | the browser refuses |
+| Another user's credential; a signature by another key | refused | refused | cannot run |
+| A sign-in with no user handle, where the credential has to say who it is | refused | cannot run | cannot run |
+| No user verification | refused, accepted if only preferred | refused, accepted if only preferred | cannot run |
+| No user presence, or a broken signature, by a flaw of the authenticator | refused | cannot run | cannot run |
+| A counter that stays or goes back (a cloned authenticator) | refused | refused | cannot run |
+| Backup flags: recorded, eligibility that changed, backed up but not eligible | as expected | cannot run | cannot run |
+| Attestation | certificate: reported, or refused by the policy | self-attestation: verified | cannot run |
+| A U2F security key | accepted if verification is only preferred | cannot run | cannot run |
+| PRF: support is recorded, and the page gets a stable output | yes | yes | cannot run |
+| PRF: a sign-in that asks for the output | accepted | cannot run | cannot run |
+
+- "Cannot run" is a limit of the browser's virtual authenticator, and says nothing about real devices.
+  Each one that a scenario covers is run all the same, and has to fail for the reason on record. When a
+  browser learns it, CI fails until the entry is taken out.
+- Firefox's virtual authenticator makes ES256 keys only. It adds the PRF data to a sign-in after it signed,
+  and without the flag that announces it. passkey-verify refuses that, and the signature does not cover it.
+- Safari's virtual authenticator never answers for a passkey. As a security key it sends the hash of an
+  empty RP ID, and puts a new credential's data in a sign-in. passkey-verify refuses both. What Safari
+  itself writes, the client data, was tested.
+- With 15 checks taken out of a copy of passkey-verify, each of the 18 scenarios that expect a refusal by
+  it failed in Chrome.
+- The run: [Chrome, Firefox and Safari](https://github.com/bizarc/passkey-verify/actions/runs/51728492266).
+  To repeat it: [browser/README.md](browser/README.md). CI runs it on each change and weekly.
+
+### Limits
+
+- **A virtual authenticator is not a real device.** No iPhone, Android phone, Touch ID, Windows Hello or
+  security key was tested. That needs a person with the devices, and has not been done.
+- Safari has no accepted sign-in here, and so no evidence that a real one is accepted.
+- Edge, and Chrome and Firefox on phones, were not run. Neither was a browser in a window: Chrome and
+  Firefox ran headless.
+- The pages were on `localhost`, over HTTP. A real site is on HTTPS.
+- What an attacker changes in a response is tested elsewhere: in `tests/`, `fuzz/` and `differential/`.
 
 ## The time of a refusal
 
