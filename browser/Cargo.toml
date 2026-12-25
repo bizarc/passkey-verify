@@ -1,0 +1,16 @@
+[package]
+name = "passkey-verify-browser"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "A local relying party that the browser tests of passkey-verify sign in to. Not published."
+publish = false
+
+# Its own workspace, like ../fuzz and ../differential: never part of the crate's build or of what
+# it publishes.
+[workspace]
+members = ["."]
+
+[dependencies]
+passkey-verify = { path = ".." }
+serde_json = "1.0.157"

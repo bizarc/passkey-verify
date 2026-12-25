@@ -29,8 +29,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.88
       - run: cargo build
 
-  # Dependencies of the crate, its fuzz targets and its differential harness: known
-  # vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's lists, crates
+  # Dependencies of the crate, its fuzz targets, its differential harness and its browser
+  # tests: known vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's lists, crates
   # from anywhere but crates.io, and crates without a row in DEPENDENCIES.md.
   dependencies:
     runs-on: ubuntu-latest
@@ -41,4 +41,5 @@ jobs:
       - run: cargo deny --locked check
       - run: cargo deny --manifest-path fuzz/Cargo.toml --locked --config deny.toml check
       - run: cargo deny --manifest-path differential/Cargo.toml --locked --config deny.toml check
+      - run: cargo deny --manifest-path browser/Cargo.toml --locked --config deny.toml check
       - run: python3 tools/check-dependencies.py

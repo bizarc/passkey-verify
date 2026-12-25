@@ -1,5 +1,5 @@
-# cargo-deny's policy for passkey-verify's dependencies and those of its fuzz targets and its
-# differential harness, checked in CI (the dependencies job).
+# cargo-deny's policy for passkey-verify's dependencies and those of its fuzz targets, its
+# differential harness and its browser tests, checked in CI (the dependencies job).
 
 [graph]
 # Every feature, so that a dependency behind one is checked too.
@@ -42,7 +42,7 @@ exceptions = [
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
-# The fuzz targets and the differential harness name this crate by path alone.
+# The fuzz targets, the differential harness and the browser tests name this crate by path alone.
 allow-wildcard-paths = true
 
 # A build script runs on the machine that compiles the crate. A crate that has one and is not named
