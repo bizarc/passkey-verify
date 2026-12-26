@@ -3,7 +3,7 @@
 What changed in each release of passkey-verify. The releases before this file was begun have one
 line each, from their tags.
 
-## Not yet released
+## 0.1.4, 26 December 2026
 
 - **New: ML-DSA credential keys, with the feature `ml-dsa`, which is off unless asked for.** A
   registration and a sign-in whose key is ML-DSA-44, ML-DSA-65 or ML-DSA-87 are verified, as RFC

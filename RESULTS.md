@@ -4,7 +4,7 @@ What was checked in passkey-verify, with the command for each result, the machin
 does not show. The browsers were run on 25 December 2026, with the code of release 0.1.3. The rest is of
 24 December 2026, with rustc 1.101.0, at commit
 [`102633b`](https://github.com/bizarc/passkey-verify/commit/102633b). The ML-DSA section is of 25
-December 2026, on the change that added the feature, which is in no release yet.
+December 2026, on the change that added the feature, which is in release 0.1.4.
 
 **The timing fix below is in release 0.1.3.** A user of 0.1.2 or earlier does not have it.
 
