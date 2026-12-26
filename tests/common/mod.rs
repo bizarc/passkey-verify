@@ -1,5 +1,6 @@
 //! A software authenticator and browser, for tests: it makes registration and sign-in
-//! responses as a browser would return them, signed with real ES256, EdDSA and RS256 keys.
+//! responses as a browser would return them, signed with real ES256, EdDSA and RS256 keys, and with
+//! ML-DSA keys where the feature `ml-dsa` is built.
 #![allow(dead_code)]
 
 use passkey_verify::{
@@ -100,6 +101,35 @@ pub enum Key {
     Es256(p256::ecdsa::SigningKey),
     EdDsa(ed25519_dalek::SigningKey),
     Rs256(Box<rsa::PrivateKey>),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa44(Box<ml_dsa::ExpandedSigningKey<ml_dsa::MlDsa44>>),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa65(Box<ml_dsa::ExpandedSigningKey<ml_dsa::MlDsa65>>),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa87(Box<ml_dsa::ExpandedSigningKey<ml_dsa::MlDsa87>>),
+}
+
+/// An AKP key (RFC 9964): `kty` 7, the algorithm, and the public key under label -1.
+pub fn akp(alg: i64, public: &[u8]) -> C {
+    C::M(vec![
+        (int(1), int(7)),
+        (int(3), int(alg)),
+        (int(-1), C::B(public.to_vec())),
+    ])
+}
+
+/// An ML-DSA signature over `message` under a context, made deterministically. WebAuthn's is
+/// the one with the empty context.
+#[cfg(feature = "ml-dsa")]
+pub fn ml_dsa_sign<P: ml_dsa::MlDsaParams>(
+    key: &ml_dsa::ExpandedSigningKey<P>,
+    message: &[u8],
+    context: &[u8],
+) -> Vec<u8> {
+    key.sign_deterministic(message, context)
+        .unwrap()
+        .encode()
+        .to_vec()
 }
 
 impl Key {
@@ -122,11 +152,51 @@ impl Key {
         Key::Rs256(Box::new(rsa::PrivateKey::from_pkcs8_pem(pem).unwrap()))
     }
 
+    /// An ML-DSA key of a parameter set (44, 65 or 87), from a seed of 32 bytes of `seed`.
+    #[cfg(feature = "ml-dsa")]
+    pub fn ml_dsa(set: u32, seed: u8) -> Self {
+        let seed = [seed; 32].into();
+        match set {
+            44 => Key::MlDsa44(Box::new(ml_dsa::ExpandedSigningKey::from_seed(&seed))),
+            65 => Key::MlDsa65(Box::new(ml_dsa::ExpandedSigningKey::from_seed(&seed))),
+            87 => Key::MlDsa87(Box::new(ml_dsa::ExpandedSigningKey::from_seed(&seed))),
+            _ => panic!("no ML-DSA-{set}"),
+        }
+    }
+
+    /// The ML-DSA public key, as FIPS 204 encodes it.
+    #[cfg(feature = "ml-dsa")]
+    pub fn ml_dsa_public(&self) -> Vec<u8> {
+        match self {
+            Key::MlDsa44(k) => k.verifying_key().encode().to_vec(),
+            Key::MlDsa65(k) => k.verifying_key().encode().to_vec(),
+            Key::MlDsa87(k) => k.verifying_key().encode().to_vec(),
+            _ => panic!("not an ML-DSA key"),
+        }
+    }
+
+    /// An ML-DSA signature under a context of the caller's.
+    #[cfg(feature = "ml-dsa")]
+    pub fn ml_dsa_sign_with_context(&self, message: &[u8], context: &[u8]) -> Vec<u8> {
+        match self {
+            Key::MlDsa44(k) => ml_dsa_sign(k, message, context),
+            Key::MlDsa65(k) => ml_dsa_sign(k, message, context),
+            Key::MlDsa87(k) => ml_dsa_sign(k, message, context),
+            _ => panic!("not an ML-DSA key"),
+        }
+    }
+
     pub fn alg(&self) -> i64 {
         match self {
             Key::Es256(_) => -7,
             Key::EdDsa(_) => -8,
             Key::Rs256(_) => -257,
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa44(_) => -48,
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa65(_) => -49,
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa87(_) => -50,
         }
     }
 
@@ -160,6 +230,8 @@ impl Key {
                     (int(-2), C::B(k.e().to_be_bytes_trimmed_vartime().to_vec())),
                 ])
             }
+            #[cfg(feature = "ml-dsa")]
+            _ => akp(self.alg(), &self.ml_dsa_public()),
         }
     }
 
@@ -179,6 +251,8 @@ impl Key {
                 let signer = rsa::pkcs1v15::SigningKey::<Sha256>::new((**k).clone());
                 signer.sign(message).to_vec()
             }
+            #[cfg(feature = "ml-dsa")]
+            _ => self.ml_dsa_sign_with_context(message, &[]),
         }
     }
 }
