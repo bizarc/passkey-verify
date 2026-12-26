@@ -33,6 +33,7 @@ jobs:
           components: rustfmt, clippy
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets --features ml-dsa -- -D warnings
 
   browsers:
     strategy:
@@ -43,7 +44,11 @@ jobs:
           - { browser: firefox, os: ubuntu-latest, tests: scenarios }
           # Safari's virtual authenticator completes no ceremony: a shorter list of its own.
           - { browser: safari, os: macos-latest, tests: safari }
-    name: ${{ matrix.browser }}
+          # passkey-verify with its feature `ml-dsa`: Chrome's virtual authenticator makes
+          # ML-DSA keys, and Firefox's is held to the reason it cannot.
+          - { browser: chrome, os: ubuntu-latest, tests: ml-dsa, features: ml-dsa }
+          - { browser: firefox, os: ubuntu-latest, tests: ml-dsa, features: ml-dsa }
+    name: ${{ matrix.browser }}${{ matrix.features && format(' ({0})', matrix.features) || '' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -58,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: cargo build --locked
+      - run: cargo build --locked ${{ matrix.features && format('--features {0}', matrix.features) || '' }}
       - if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
       - run: node --test --test-reporter=spec tests/${{ matrix.tests }}.test.mjs

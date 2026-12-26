@@ -16,6 +16,8 @@ crate that passkey-verify does not already use, and no npm package.
 - `tests/webdriver.mjs`: a small WebDriver client. It drives chromedriver, geckodriver or
   safaridriver with the virtual authenticator commands of the WebAuthn specification (§11).
 - `tests/scenarios.test.mjs`: the scenarios, for Chrome and Firefox.
+- `tests/ml-dsa.test.mjs`: ML-DSA keys, for Chrome and Firefox, against the relying party built
+  with `cargo build --features ml-dsa`. The other tests run against the build without it.
 - `tests/safari.test.mjs`: what Safari can run. Its virtual authenticator completes no ceremony that a
   relying party may accept, so this covers the client data, which Safari itself writes.
 
@@ -33,6 +35,8 @@ cargo build
 BROWSER=chrome node --test tests/scenarios.test.mjs
 BROWSER=firefox node --test tests/scenarios.test.mjs
 BROWSER=safari node --test tests/safari.test.mjs
+cargo build --features ml-dsa
+BROWSER=chrome node --test tests/ml-dsa.test.mjs
 ```
 
 Safari needs `sudo safaridriver --enable` once. It lets programs drive the Safari of that machine.
