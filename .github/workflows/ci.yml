@@ -43,7 +43,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.88
       - run: cargo build
-      - run: cargo build --features ml-dsa
+
+  # The feature `ml-dsa` needs Rust 1.89: `keccak` 0.2.4, which `ml-dsa` brings in, asks for it.
+  msrv-ml-dsa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89
+      - run: cargo build --locked --features ml-dsa
 
   # Dependencies of the crate, its fuzz targets, its differential harness and its browser
   # tests: known vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's

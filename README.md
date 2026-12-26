@@ -79,13 +79,16 @@ ML-DSA-44, ML-DSA-65 and ML-DSA-87.
   signature that is valid under any other context, or as HashML-DSA, is refused, and so is one
   that is not exactly 2420, 3309 or 4627 bytes. A signature past its key's size is not read.
 - **Self-attestation** (`packed` without a certificate) is verified with the same key.
+- The feature needs Rust 1.89. Without it the crate's minimum stays 1.88.
 - A sign-in with an ML-DSA-87 key carries about 6.2 kB of base64url for the signature alone, and
   a stored ML-DSA-87 credential about 3.5 kB for the key.
 
 It is verified with the RustCrypto crate `ml-dsa`, **which by its own README was never
 independently audited**, and whose first stable release is from 2026. WebAuthn itself says
 nothing of ML-DSA yet: the Level 3 Recommendation has no text, example or test vector for it, so
-what is checked is RFC 9964 and FIPS 204 under WebAuthn's general rules. [RESULTS.md](RESULTS.md)
+what is checked is RFC 9964 and FIPS 204 under WebAuthn's general rules. Chrome's virtual
+authenticator makes ML-DSA credentials, and they are accepted in the browser tests; no real device
+or credential manager was tested. [RESULTS.md](RESULTS.md)
 has what was run and its limits.
 
 It parses CBOR with its own small decoder, which accepts only what WebAuthn sends: no tags,

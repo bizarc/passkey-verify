@@ -14,6 +14,7 @@ line each, from their tags.
     (`Algorithm::ML_DSA`). `Algorithm::ALL` stays the three it was.
   - New with the feature: `Algorithm::MlDsa44`, `MlDsa65`, `MlDsa87`, `Algorithm::ML_DSA` and
     `MAX_ML_DSA_SIGNATURE`. A stored ML-DSA credential is not read by a build without the feature.
+  - The feature needs Rust 1.89. Without it the minimum stays 1.88.
 - **Without the feature, one message changed.** A key whose `alg` is -48, -49 or -50 was refused
   as `PublicKey("an algorithm this crate doesn't verify")`. It is still refused, now as
   `PublicKey("an ML-DSA key, which this crate verifies only when built with its feature ml-dsa")`.

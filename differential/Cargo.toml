@@ -24,3 +24,8 @@ base64 = "0.22"
 ed25519-dalek = { version = "3", default-features = false }
 p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 rsa = { version = "0.10", features = ["pkcs1v15", "encoding"] }
+
+# ../tests/common is shared with passkey-verify's own tests, where the feature `ml-dsa` adds
+# ML-DSA keys to it. This harness is built without that feature and has none of that name.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("ml-dsa"))'] }
