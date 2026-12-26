@@ -159,7 +159,7 @@ the challenge, the user handle and the credential ID.
 
 ## Dependencies beyond advisories
 
-**Result: each dependency has the decision of the maintainer, but for `ml-dsa`.**  Flagged, and looked at one by one: `p256`, `rsa`, `crypto-primes` and `subtle`, and `webauthn-rs-core` in the test harness (each kept). `ml-dsa`, which only the feature of that name builds, was added on 25 December 2026 with the recommendation to keep it; its decision is not yet made.
+**Result: each dependency has the decision of the maintainer.**  Flagged, and looked at one by one: `p256`, `rsa`, `crypto-primes` and `subtle`, and `webauthn-rs-core` in the test harness (each kept). `ml-dsa`, which only the feature of that name builds, was added on 25 December 2026 and kept by the maintainer's decision of 26 December 2026.
 
 | Fact | Command |
 |---|---|
