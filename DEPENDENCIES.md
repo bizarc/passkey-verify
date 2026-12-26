@@ -1,8 +1,8 @@
 # Dependencies
 
-Each crate that a lock file of this repository names: passkey-verify, its fuzz targets, its `differential` harness and the server of its `browser` tests. There are 225, counted by crate and version line: 55 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries the recommendation, and the maintainer decides.
+Each crate that a lock file of this repository names: passkey-verify, its fuzz targets, its `differential` harness and the server of its `browser` tests. There are 230, counted by crate and version line: 60 that a published crate can build, 118 that only tests and tools build, and 52 that a lock file names and nothing builds. A row carries the recommendation, and the maintainer decides.
 
-**Decided by the maintainer on 24 December 2026:** every recommendation here is accepted. The flagged crates have one decision each, and the rest are kept.
+**Decided by the maintainer on 24 December 2026:** every recommendation here is accepted. The flagged crates have one decision each, and the rest are kept. The five crates of the feature `ml-dsa` were added on 25 December 2026, after that decision: their rows carry a recommendation, and `ml-dsa`'s decision is still the maintainer's to make.
 
 ## Flagged crates
 
@@ -12,6 +12,7 @@ Each crate that a lock file of this repository names: passkey-verify, its fuzz t
 | `rsa` | Verifies RS256. RUSTSEC-2023-0071 (a timing leak) was reported against its private key operations. | keep | This crate only verifies with it, and a verification holds no secret. The RustCrypto team owns it, and version 0.10 was released in November 2026. | keep |
 | `crypto-primes` | Comes in with `rsa` to generate keys, which this crate does not do. Two owners and no team. | keep | `rsa` 0.10 depends on it in every configuration, so it cannot be dropped alone. The verification path does not call it. | keep |
 | `subtle` | Compares the challenge, the user handle and the credential ID in constant time. No release since June 2024. | keep | It is small and finished, and a team owns it. `ed25519-dalek` brings it in without this crate. | keep |
+| `ml-dsa`, with `module-lattice` | Verifies ML-DSA signatures (FIPS 204), only in a build with the feature `ml-dsa`, which is off unless asked for. Its README says it was never independently audited. Its first stable release is from 2026. | keep | The RustCrypto team owns both, and neither has `unsafe` or a build script. This crate only verifies with it, so it handles no private key and needs no random numbers. The tests here hold it to Wycheproof's verification vectors for all three parameter sets, NIST's ACVP vectors and RFC 9964's examples. No default build compiles it. The other pure Rust choice, `fips204`, has one owner; the others bind C code, which this crate has none of. Look again at each new release, and before the feature is on by default. | not yet decided |
 | `webauthn-rs-core` | Used only by the `differential` harness, and brings in most of its crates. Some are licensed MPL-2.0. | keep | It is the other implementation that the harness compares with, pinned to one version. No release of passkey-verify contains it. | keep |
 
 ## How the check holds
@@ -88,8 +89,11 @@ crates was not read.
 | `hmac` | 0.13 | always | team RustCrypto/macs | 2026-03-29 | 321 M | none |  | keep |
 | `hybrid-array` | 0.4 | always | team RustCrypto/utils | 2026-12-09 | 234 M | 37 |  | keep |
 | `itoa` | 1 | always | one person: dtolnay | 2026-11-09 | 568 M | none |  | keep |
+| `keccak` | 0.2 | feature `ml-dsa` | team RustCrypto/hashes | 2026-12-16 | 77.0 M | 38 |  | keep |
 | `libc` | 0.2 | always | the Rust project | 2026-12-20 | 629 M | 727 | build script | keep |
 | `memchr` | 2 | always | one person: BurntSushi | 2026-12-06 | 600 M | 316 |  | keep |
+| `ml-dsa` | 0.1 | feature `ml-dsa` | team RustCrypto/signatures | 2026-12-09 | 8.8 M | none |  | see flagged |
+| `module-lattice` | 0.2 | feature `ml-dsa` | team RustCrypto/signatures, RustCrypto/kems | 2026-12-12 | 17.5 M | none |  | keep |
 | `num-traits` | 0.2 | always | one person: cuviper | 2024-05-03 | 418 M | 1 | build script | keep |
 | `p256` | 0.14 | always | team RustCrypto/elliptic-curves | 2026-07-03 | 106 M | none |  | see flagged |
 | `primefield` | 0.14 | always | one person: tarcieri | 2026-06-24 | 37.5 M | forbidden |  | keep |
@@ -107,7 +111,9 @@ crates was not read.
 | `serde_derive` | 1 | always | team serde-rs/publish | 2026-12-08 | 552 M | none | macro | keep |
 | `serde_json` | 1 | always | team serde-rs/publish | 2026-12-07 | 571 M | 9 | build script | keep |
 | `sha2` | 0.11 | always | team RustCrypto/hashes | 2026-11-30 | 533 M | 40 |  | keep |
+| `shake` | 0.1 | feature `ml-dsa` | team RustCrypto/hashes | 2026-05-15 | 16.2 M | forbidden |  | keep |
 | `signature` | 3 | always | team RustCrypto/traits | 2026-05-02 | 217 M | forbidden |  | keep |
+| `sponge-cursor` | 0.1 | feature `ml-dsa` | team RustCrypto/utils | 2026-05-08 | 23.0 M | 5 |  | keep |
 | `subtle` | 2 | always | team dalek-cryptography/subtle-maintainers | 2024-06-24 | 330 M | 2 |  | see flagged |
 | `syn` | 2 | always | one person: dtolnay | 2026-11-09 | 1195 M | 36 |  | keep |
 | `syn` | 3 | always | one person: dtolnay | 2026-11-09 | 1195 M | 37 |  | keep |

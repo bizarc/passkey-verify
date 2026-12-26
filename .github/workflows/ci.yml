@@ -22,12 +22,35 @@ jobs:
       - run: cargo test
       - run: cargo build --release --target wasm32-unknown-unknown
 
+  # The feature `ml-dsa`, which is off unless asked for: the whole suite again with it built,
+  # with the known answers of tests/ml_dsa_vectors.rs. The job above is the build without it,
+  # and tests/ml_dsa_off.rs there holds what that build refuses.
+  ml-dsa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - run: cargo clippy --locked --all-targets --features ml-dsa -- -D warnings
+      - run: cargo test --locked --features ml-dsa
+      - run: cargo build --locked --release --target wasm32-unknown-unknown --features ml-dsa
+
   msrv:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.88
       - run: cargo build
+
+  # The feature `ml-dsa` needs Rust 1.89: `keccak` 0.2.4, which `ml-dsa` brings in, asks for it.
+  msrv-ml-dsa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89
+      - run: cargo build --locked --features ml-dsa
 
   # Dependencies of the crate, its fuzz targets, its differential harness and its browser
   # tests: known vulnerabilities, yanked crates, licenses and build scripts outside deny.toml's

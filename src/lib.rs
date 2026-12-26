@@ -9,6 +9,10 @@
 //! It is built on the RustCrypto crates, with no OpenSSL, so it builds statically and for
 //! WebAssembly.
 //!
+//! The feature `ml-dsa`, off unless asked for, adds ML-DSA credential keys (RFC 9964, FIPS
+//! 204): see [`cose`]. A relying party allows them only once it adds them to
+//! [`RelyingParty::algorithms`]. Without the feature such a key is refused.
+//!
 //! ```no_run
 //! use passkey_verify::{AuthenticationResponse, Flow, RegistrationResponse, RelyingParty};
 //!
@@ -66,8 +70,13 @@ pub const MAX_CLIENT_DATA: usize = 16 * 1024;
 pub const MAX_ATTESTATION_OBJECT: usize = 128 * 1024;
 /// The largest authenticator data this crate reads in a sign-in.
 pub const MAX_AUTHENTICATOR_DATA: usize = 16 * 1024;
-/// The largest signature this crate reads (a 4096-bit RSA signature is 512 bytes).
+/// The largest ES256, EdDSA or RS256 signature this crate reads (a 4096-bit RSA signature is
+/// 512 bytes).
 pub const MAX_SIGNATURE: usize = 1024;
+/// The largest signature this crate reads with the feature `ml-dsa`: an ML-DSA-87 signature
+/// (FIPS 204, table 2). A key's signature is still held to its own algorithm's size.
+#[cfg(feature = "ml-dsa")]
+pub const MAX_ML_DSA_SIGNATURE: usize = 4627;
 /// The longest user handle WebAuthn allows.
 pub const MAX_USER_HANDLE: usize = 64;
 
@@ -122,7 +131,8 @@ pub struct RelyingParty {
     /// The top-level origins allowed to embed a ceremony in a cross-origin frame. Empty by
     /// default: cross-origin frames are refused.
     pub top_origins: Vec<String>,
-    /// The algorithms a new credential may use. All three by default.
+    /// The algorithms a new credential may use. ES256, EdDSA and RS256 by default. With the
+    /// feature `ml-dsa`, add `Algorithm::ML_DSA` to allow ML-DSA keys too.
     pub algorithms: Vec<Algorithm>,
     /// Required by default.
     pub user_verification: UserVerification,
@@ -394,8 +404,15 @@ impl RelyingParty {
         }
 
         // Step 21: the signature over the authenticator data and the client data's hash.
-        let signature = field(&response.response.signature, "signature", MAX_SIGNATURE)?;
+        #[cfg(not(feature = "ml-dsa"))]
+        let largest = MAX_SIGNATURE;
+        #[cfg(feature = "ml-dsa")]
+        let largest = MAX_ML_DSA_SIGNATURE;
+        let signature = field(&response.response.signature, "signature", largest)?;
         let key = PublicKey::from_cose(&credential.public_key)?;
+        if signature.len() > key.algorithm().largest_signature() {
+            return Err(Error::TooLarge("signature"));
+        }
         key.verify(&[&auth_bytes[..], &client_hash[..]].concat(), &signature)?;
 
         // Step 22: the counter, when either side keeps one, must go up.

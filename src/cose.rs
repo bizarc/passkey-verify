@@ -9,6 +9,18 @@
 //! | RS256 | -257 | RSA (`kty` 3), 2048 to 4096 bits, `n` and `e` with no leading zero | RSASSA-PKCS1-v1_5 with SHA-256 |
 //!
 //! A key that carries private parameters is refused, since an authenticator never sends one.
+//!
+//! With the feature `ml-dsa`, three more (RFC 9964, FIPS 204), which no relying party allows
+//! until it adds them to [`RelyingParty::algorithms`](crate::RelyingParty::algorithms):
+//!
+//! | Algorithm | COSE `alg` | Key | Signature |
+//! |---|---|---|---|
+//! | ML-DSA-44 | -48 | AKP (`kty` 7), `pub` of 1312 bytes | ML-DSA, 2420 bytes |
+//! | ML-DSA-65 | -49 | AKP (`kty` 7), `pub` of 1952 bytes | ML-DSA, 3309 bytes |
+//! | ML-DSA-87 | -50 | AKP (`kty` 7), `pub` of 2592 bytes | ML-DSA, 4627 bytes |
+//!
+//! The signature is FIPS 204's `ML-DSA.Verify` with an empty context: not HashML-DSA, and no
+//! other context. Without the feature such a key is refused, and the reason names the feature.
 
 use crate::cbor::Value;
 use crate::error::{Error, Result};
@@ -23,11 +35,30 @@ pub enum Algorithm {
     EdDsa,
     /// RSASSA-PKCS1-v1_5 with SHA-256 (COSE -257).
     Rs256,
+    /// ML-DSA-44 of FIPS 204 (COSE -48).
+    #[cfg(feature = "ml-dsa")]
+    MlDsa44,
+    /// ML-DSA-65 of FIPS 204 (COSE -49).
+    #[cfg(feature = "ml-dsa")]
+    MlDsa65,
+    /// ML-DSA-87 of FIPS 204 (COSE -50).
+    #[cfg(feature = "ml-dsa")]
+    MlDsa87,
 }
 
+/// The COSE identifiers of ML-DSA-44, ML-DSA-65 and ML-DSA-87 (RFC 9964 §4).
+#[cfg(not(feature = "ml-dsa"))]
+const ML_DSA_IDENTIFIERS: std::ops::RangeInclusive<i128> = -50..=-48;
+
 impl Algorithm {
-    /// All the algorithms this crate verifies, in the order browsers usually list them.
+    /// The algorithms a relying party allows unless it says otherwise, in the order browsers
+    /// usually list them. The feature `ml-dsa` adds none to it: see `Algorithm::ML_DSA`.
     pub const ALL: [Algorithm; 3] = [Algorithm::Es256, Algorithm::EdDsa, Algorithm::Rs256];
+
+    /// The ML-DSA algorithms, strongest first. A relying party allows none of them until it
+    /// adds them to [`RelyingParty::algorithms`](crate::RelyingParty::algorithms).
+    #[cfg(feature = "ml-dsa")]
+    pub const ML_DSA: [Algorithm; 3] = [Algorithm::MlDsa87, Algorithm::MlDsa65, Algorithm::MlDsa44];
 
     /// The algorithm's COSE identifier.
     pub fn cose(self) -> i64 {
@@ -35,6 +66,12 @@ impl Algorithm {
             Algorithm::Es256 => -7,
             Algorithm::EdDsa => -8,
             Algorithm::Rs256 => -257,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa44 => -48,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa65 => -49,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa87 => -50,
         }
     }
 
@@ -44,7 +81,27 @@ impl Algorithm {
             -7 => Some(Algorithm::Es256),
             -8 => Some(Algorithm::EdDsa),
             -257 => Some(Algorithm::Rs256),
+            #[cfg(feature = "ml-dsa")]
+            -48 => Some(Algorithm::MlDsa44),
+            #[cfg(feature = "ml-dsa")]
+            -49 => Some(Algorithm::MlDsa65),
+            #[cfg(feature = "ml-dsa")]
+            -50 => Some(Algorithm::MlDsa87),
             _ => None,
+        }
+    }
+
+    /// The largest signature read for a key of this algorithm. An ML-DSA signature has one
+    /// size (FIPS 204, table 2).
+    pub(crate) fn largest_signature(self) -> usize {
+        match self {
+            Algorithm::Es256 | Algorithm::EdDsa | Algorithm::Rs256 => crate::MAX_SIGNATURE,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa44 => 2420,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa65 => 3309,
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa87 => 4627,
         }
     }
 }
@@ -61,6 +118,46 @@ enum Key {
     Es256(p256::ecdsa::VerifyingKey),
     EdDsa(ed25519_dalek::VerifyingKey),
     Rs256(rsa::pkcs1v15::VerifyingKey<sha2::Sha256>, usize),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa44(Box<ml_dsa::VerifyingKey<ml_dsa::MlDsa44>>),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa65(Box<ml_dsa::VerifyingKey<ml_dsa::MlDsa65>>),
+    #[cfg(feature = "ml-dsa")]
+    MlDsa87(Box<ml_dsa::VerifyingKey<ml_dsa::MlDsa87>>),
+}
+
+/// The public key of an AKP key (RFC 9964 §3): `kty` 7, no `priv` (label -2), and a `pub`
+/// (label -1) of exactly the size FIPS 204 gives the parameter set (table 2). Every string of
+/// that size is a public key: FIPS 204's `pkDecode` refuses none.
+#[cfg(feature = "ml-dsa")]
+fn akp<P: ml_dsa::MlDsaParams>(
+    key: &Value,
+    kty: Option<i128>,
+) -> Result<Box<ml_dsa::VerifyingKey<P>>> {
+    if kty != Some(7) {
+        return Err(Error::PublicKey("ML-DSA needs an AKP key"));
+    }
+    if key.get_int(-2).is_some() {
+        return Err(Error::PublicKey("the key carries a private part"));
+    }
+    let public = bytes(key, -1).ok_or(Error::PublicKey("no pub"))?;
+    let encoded = ml_dsa::EncodedVerifyingKey::<P>::try_from(public)
+        .map_err(|_| Error::PublicKey("an ML-DSA key of another size than its parameter set's"))?;
+    Ok(Box::new(ml_dsa::VerifyingKey::decode(&encoded)))
+}
+
+/// FIPS 204's `ML-DSA.Verify` with an empty context, as RFC 9964 §4 has it. A signature of
+/// another size, or one that `sigDecode` refuses, is no signature of the key.
+#[cfg(feature = "ml-dsa")]
+fn ml_dsa_verifies<P: ml_dsa::MlDsaParams>(
+    key: &ml_dsa::VerifyingKey<P>,
+    message: &[u8],
+    signature: &[u8],
+) -> bool {
+    match ml_dsa::Signature::<P>::try_from(signature) {
+        Ok(signature) => key.verify_with_context(message, &[], &signature),
+        Err(_) => false,
+    }
 }
 
 const KTY: i64 = 1;
@@ -85,6 +182,12 @@ impl PublicKey {
             return Err(Error::PublicKey("not a map"));
         }
         let alg = int(key, ALG).ok_or(Error::PublicKey("no alg"))?;
+        #[cfg(not(feature = "ml-dsa"))]
+        if ML_DSA_IDENTIFIERS.contains(&alg) {
+            return Err(Error::PublicKey(
+                "an ML-DSA key, which this crate verifies only when built with its feature ml-dsa",
+            ));
+        }
         let algorithm = i64::try_from(alg)
             .ok()
             .and_then(Algorithm::from_cose)
@@ -154,6 +257,12 @@ impl PublicKey {
                     .map_err(|_| Error::PublicKey("not a valid RSA key"))?;
                 Key::Rs256(rsa::pkcs1v15::VerifyingKey::new(public), size)
             }
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa44 => Key::MlDsa44(akp(key, kty)?),
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa65 => Key::MlDsa65(akp(key, kty)?),
+            #[cfg(feature = "ml-dsa")]
+            Algorithm::MlDsa87 => Key::MlDsa87(akp(key, kty)?),
         };
         Ok(PublicKey { algorithm, key })
     }
@@ -182,6 +291,12 @@ impl PublicKey {
                         Err(_) => false,
                     }
             }
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa44(key) => ml_dsa_verifies(key, message, signature),
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa65(key) => ml_dsa_verifies(key, message, signature),
+            #[cfg(feature = "ml-dsa")]
+            Key::MlDsa87(key) => ml_dsa_verifies(key, message, signature),
         };
         if ok {
             Ok(())
