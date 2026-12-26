@@ -54,6 +54,40 @@ step.
 - **Extensions:** `credProps.rk` and `prf.enabled` are recorded. PRF outputs are never read:
   they are secrets for the browser, not the server.
 
+### ML-DSA keys, with the feature `ml-dsa`
+
+Off unless asked for. A build without the feature is the crate as it was, and refuses an ML-DSA
+key with a reason that names the feature.
+
+```toml
+passkey-verify = { version = "0.1", features = ["ml-dsa"] }
+```
+
+```rust
+let mut rp = RelyingParty::new("example.com", "https://example.com");
+rp.algorithms.extend(Algorithm::ML_DSA); // or the parameter sets you choose
+```
+
+The feature alone allows nothing: a relying party accepts an ML-DSA key only once it adds the
+algorithm to its list, as above. The identifiers are those of RFC 9964 (May 2026), which the IANA
+COSE registry lists as permanent: key type AKP (`kty` 7), and `alg` -48, -49 and -50 for
+ML-DSA-44, ML-DSA-65 and ML-DSA-87.
+
+- **The key:** `kty` 7, its `alg`, and a `pub` (label -1) of exactly the size of its parameter
+  set: 1312, 1952 or 2592 bytes. A key with a `priv` (label -2) is refused.
+- **The signature:** FIPS 204's `ML-DSA.Verify` with an empty context, as RFC 9964 §5 requires. A
+  signature that is valid under any other context, or as HashML-DSA, is refused, and so is one
+  that is not exactly 2420, 3309 or 4627 bytes. A signature past its key's size is not read.
+- **Self-attestation** (`packed` without a certificate) is verified with the same key.
+- A sign-in with an ML-DSA-87 key carries about 6.2 kB of base64url for the signature alone, and
+  a stored ML-DSA-87 credential about 3.5 kB for the key.
+
+It is verified with the RustCrypto crate `ml-dsa`, **which by its own README was never
+independently audited**, and whose first stable release is from 2026. WebAuthn itself says
+nothing of ML-DSA yet: the Level 3 Recommendation has no text, example or test vector for it, so
+what is checked is RFC 9964 and FIPS 204 under WebAuthn's general rules. [RESULTS.md](RESULTS.md)
+has what was run and its limits.
+
 It parses CBOR with its own small decoder, which accepts only what WebAuthn sends: no tags,
 floats or indefinite lengths, no duplicate map keys, integers and lengths only in their
 shortest form, at most 16 levels of nesting, and every length checked against the input before
@@ -97,12 +131,16 @@ anything is allocated.
   valid and altered responses through all three. It fails if passkey-verify accepts one that
   another refuses, unless that difference is explained; see
   [differential/README.md](differential/README.md).
+- With the feature `ml-dsa`: Project Wycheproof's verification vectors for ML-DSA-44, ML-DSA-65
+  and ML-DSA-87 (631 cases), 96 cases of NIST's ACVP vectors and the six examples of RFC 9964, in
+  `tests/data/ml-dsa/`, with a test for each rule of an ML-DSA key and signature.
 - Real browsers, each with a virtual authenticator, in `browser/`: Chrome and Firefox register and sign
   in, and Safari is tested in part. They run on every pull request and weekly; see
   [browser/README.md](browser/README.md) and [RESULTS.md](RESULTS.md).
 
 ```sh
 cargo test
+cargo test --features ml-dsa
 cargo build --target wasm32-unknown-unknown
 ```
 
@@ -110,6 +148,8 @@ cargo build --target wasm32-unknown-unknown
 
 - Verifying attestation certificate chains, and the FIDO Metadata Service.
 - ES384, ES512 and Ed448 keys (the specification's vectors for them are refused today).
+- ML-DSA attestation certificates, and the composite (ML-DSA with a classical algorithm)
+  identifiers that are not yet registered.
 - An outside security review.
 - A test with real devices: phones, laptops and security keys.
 
@@ -121,4 +161,4 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 Apache-2.0. The test vectors in `tests/data/w3c-test-vectors.json` are from the W3C Web
 Authentication specification, copyright © W3C, used under the W3C Software and Document
-License.
+License. The sources of the vectors in `tests/data/ml-dsa/` are named in its README.
